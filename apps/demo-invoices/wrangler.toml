@@ -1,0 +1,8 @@
+name = "ledgerly-demo"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Created with: npx wrangler kv namespace create DEMO_STATE  (id filled in at deploy time)
+[[kv_namespaces]]
+binding = "DEMO_STATE"
+id = "REPLACE_AT_DEPLOY"

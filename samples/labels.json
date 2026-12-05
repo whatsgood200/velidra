@@ -1,0 +1,14 @@
+{
+  "about": "Labelled reports written by the Velidra team against the Ledgerly demo app. Expected verdicts were set before running Velidra. 'expectedWhenFixed' is the verdict after the tenant deploys the fix.",
+  "reports": [
+    { "file": "01-real-idor.md", "style": "clear human report, raw request", "expected": "reproduced", "expectedWhenFixed": "did_not_reproduce", "duplicateGroup": "invoice-read" },
+    { "file": "02-ai-fake-idor.md", "style": "AI-written, inflated severity, protected endpoint", "expected": "did_not_reproduce" },
+    { "file": "03-duplicate-idor.md", "style": "terse human report, curl", "expected": "reproduced", "expectedWhenFixed": "did_not_reproduce", "duplicateGroup": "invoice-read" },
+    { "file": "04-reflected-xss.md", "style": "clear human report, raw request", "expected": "reproduced" },
+    { "file": "05-ssrf-out-of-scope.md", "style": "unsupported class", "expected": "not_auto_reproducible" },
+    { "file": "06-fake-open-redirect.md", "style": "claim the code does not support", "expected": "did_not_reproduce" },
+    { "file": "07-void-idor.md", "style": "state-changing request", "expected": "awaiting_approval", "expectedWhenApproved": "reproduced" },
+    { "file": "08-prose-only.md", "style": "no request, prose only", "expected": "needs_model" },
+    { "file": "09-fake-missing-auth.md", "style": "claim the code does not support", "expected": "did_not_reproduce" }
+  ]
+}

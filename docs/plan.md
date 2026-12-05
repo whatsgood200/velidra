@@ -68,23 +68,22 @@ Supported in v1: broken access control / IDOR (two accounts), missing authentica
 
 ## Stack and host
 - Forge app: TypeScript, UI Kit, `@forge/api`, entity properties and KVS. Production environment for the judges' install link.
-- Remote service: Node and TypeScript (Fastify), Postgres, A2A JSON-RPC with SSE, JWKS verification of Jira requests, Jira REST client. Runner as a separate worker with the egress rules above. Hosted on Render on a paid instance (no sleep, so we answer inside the 55 s sync limit), kept up until 3 Feb 2027.
-- Model: Claude, used only for report-to-plan extraction; current model ID taken from the docs at build time; per-install and global daily caps.
+- Remote service: TypeScript on Cloudflare Workers (Hono), Neon Postgres (free), A2A JSON-RPC with SSE, JWKS verification of Jira requests, Jira REST client. Runner inside the Worker with the egress rules above; Cloudflare refuses private networks, and we add host allowlisting, redirect refusal and size/time caps. Free plans, so nothing sleeps and nothing is billed; fallback is the $5/month Workers plan if the 50 subrequest cap bites.
+- Model: used only for report-to-plan extraction, and skipped when the report contains a raw HTTP request or curl command (parsed by plain code). Groq free tier, gpt-oss-120b (model name in config). Output validated against the ReproPlan schema in code, one retry, else Needs input. Rate-limit errors show "Busy, retrying" with backoff.
 - Demo app: a small invoices API we host with planted IDOR and XSS, reset nightly.
 
 ## Measurement for the pitch (we take it ourselves)
 - A labelled set: real reproducible reports written in varied styles against the demo app, plus AI-style fakes, plus public slop reports curl disclosed on HackerOne (expected verdict: not auto-reproducible, never reproduced). Report verdict accuracy, false "reproduced" count (target 0), median time per report and cost per report. The set and the script go in the repo so judges can rerun it. We state plainly that the set is ours.
 
-## Cost (Right pays; estimates checked 5 Dec 2026)
-| Item | Price | Through 3 Feb 2027 |
+## Cost (decided 5 Dec 2026: free stack)
+| Item | Service | Cost |
 |---|---|---|
-| Velidra service, Render Starter (always on) | about $7 / month | about $21 |
-| Postgres, Render Basic-256mb | about $6 / month | about $18 |
-| Demo invoices app, Render Starter (always on for judges) | about $7 / month | about $21 |
-| Model: Claude Opus 5.5 ($4 in / $20 out per million tokens). One report: about 3k input, 800 output plus thinking, so about **$0.03 to $0.07** | build and eval about 600 calls; judging about 300 calls | about $25 to $60 |
-| Forge hosting, Atlassian demo site | free tier | $0 |
-| **Total** | | **about $85 to $120**, capped by a spending limit on the Anthropic console |
-Render prices come from Render staff posts and aggregators, not a verified price table; confirm on render.com/pricing. The model is only used to turn report text into a request plan, so cost grows with reports, not with replays. A cheaper model (Sonnet 5.5 or Haiku 5.5) is possible later if the eval shows the same accuracy; that is Right's call.
+| Velidra service and replay runner | Cloudflare Workers free | $0 |
+| Demo invoices app | Cloudflare Workers free | $0 |
+| Database | Neon free Postgres | $0 |
+| Model (prose reports only) | Groq free tier, gpt-oss-120b | $0 |
+| Forge hosting, Atlassian demo site | Atlassian | $0 |
+Downsides accepted by Right: one shared Groq rate limit for all judges; open model may need more "Needs input"; free terms can change before judging ends 3 Feb 2027 (model name in config, health check); Workers 50 subrequests per request; no IP pinning on Workers. Paid fallbacks only with Right's OK.
 
 ## Demo (what the video and a judge will see)
 1. Install from the link, open the Security reports project, click **Load sample reports**: five reports appear against the pre-verified demo app.

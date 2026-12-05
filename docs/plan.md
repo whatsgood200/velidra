@@ -16,6 +16,24 @@ Status: waiting for Right's approval (gate). Written 4 Dec 2026. Research behind
 
 **Remove the model: what is left?** Target verification, the replay engine with two accounts and a control, the deterministic verdict, exact duplicate fingerprints, reporter history and the evidence panel all still work when a report contains a raw request or curl command. The model only turns prose into a typed request plan; its output is schema-checked and can only reach the verified host.
 
+## Built elsewhere (checked 5 Dec 2026) and where we go further
+| Who | What they do | Gap we fill |
+|---|---|---|
+| HackerOne Hai / Agentic Validation | AI checks scope, duplicates, priority inside HackerOne; can auto-close; Hai Triage analysts (humans) reproduce | Only inside HackerOne; reproduction is human; nothing in Jira |
+| Bugcrowd AI Triage Assistant, Intigriti Triage Assist, YesWeHack | AI assists platform triagers (duplicates, validity and severity signals); "AI accelerates, it never decides" | Platform-only, no automatic reproduction |
+| Elastic (own pipeline, Aug 2026) | 8-stage Claude analysis plus sandboxed reproduction on ephemeral VMs; 85% agreement with humans; about $2 per report | Built for Elastic only, at real infrastructure cost; nobody else can use it |
+| Konvu (startup, 2026) | Agents rebuild the target from source ("blind deployment") then replay the exploit; lessons reused across runs | Rebuilding the app is their hardest step and main source of false "not reproducible". Our teams already own staging, so we skip it |
+| CVE-Genie (CCS 2026), Cve2PoC (2026) | Research agents reproduce public CVEs; CVE-Genie 51% of 841 CVEs at $2.77 each | Public CVEs, not incoming private reports |
+| HackerOne for Jira, Bugcrowd for Jira (Marketplace) | Sync reports into Jira | No validation at all |
+| Atlassian Marketplace Bug Bounty | Partners must accept or reject within 2 weeks of Bugcrowd triage, meet P1/P2 remediation SLAs, and verify fixes with the researcher | Exactly the loop we automate, for Atlassian's own partners |
+
+### Upgrades taken from that research (now part of the plan)
+1. **Smoke-test gate (from Konvu).** Before any "Did not reproduce", Velidra proves the path works: both accounts log in, the endpoint answers a harmless request. If not, the verdict is **Inconclusive: environment**, never a false negative.
+2. **Fix verification loop (new; no one above has it in Jira).** Every reproduced report keeps its exact reproduction. When the fix work item moves to Done, Velidra replays it and posts **Fix verified** (before 200 with B's data, after 403) or **Still vulnerable**. A nightly re-run of all fixed reports catches regressions. This is the Marketplace program's "verify the fix" step, done by machine.
+3. **State-change guard (from Agentic-Bug-Hunter).** Requests that change data (POST, PUT, PATCH, DELETE) pause the task with INPUT_REQUIRED: "This replay deletes invoice 1042 on staging. Approve?" Nothing destructive runs without a human.
+4. **Target notes that compound (from Konvu's lessons).** What Velidra learns about a target (a required header, a CSRF token step, a login quirk) is written to a Confluence page "Velidra target notes" that the team can read and edit, and is reused on the next run. Confluence becomes shared context, which is the event's theme.
+5. **Calibration from the team's own history (from Elastic).** The panel shows how often this vulnerability class was accepted in this project before.
+
 ## Specific user, done statement, hero moment
 - **User:** Ama is the only product security engineer at a 120-person SaaS company. About 15 reports a week arrive in a Jira project from the disclosure form.
 - **Done:** A security engineer can assign an incoming report to Velidra and, within two minutes, see on the work item whether the reported request reproduces against their staging app, with the exact request, response and control that prove it, whether it duplicates an earlier report, and a draft reply they approve before anything reaches the reporter.
@@ -43,8 +61,8 @@ Supported in v1: broken access control / IDOR (two accounts), missing authentica
 - Should or could: `rovo:mcp` tools (`reproduce_report`, `find_duplicates`) so other agents can call the engine; Teamwork Graph to route reproduced reports to the owning team.
 
 ## MoSCoW
-- **Must:** agent connector flow end to end (assign, task, progress, complete, input required, cancel); target verification; replay engine with two accounts, control and deterministic verdicts for IDOR, missing auth, reflected XSS; evidence panel; duplicate fingerprints; draft reply approved by a human; sample reports plus hosted demo app; threat model with an attack test per finding; prompt-injection containment.
-- **Should:** open redirect and time-based SQLi; CVSS 4.0 from evidence; workflow-transition binding; reporter history; JSM project support; streaming.
+- **Must:** smoke-test gate and Inconclusive verdict; fix verification on Done; state-change guard; agent connector flow end to end (assign, task, progress, complete, input required, cancel); target verification; replay engine with two accounts, control and deterministic verdicts for IDOR, missing auth, reflected XSS; evidence panel; duplicate fingerprints; draft reply approved by a human; sample reports plus hosted demo app; threat model with an attack test per finding; prompt-injection containment.
+- **Should:** Confluence target notes; nightly regression re-runs; per-class acceptance history; open redirect and time-based SQLi; CVSS 4.0 from evidence; workflow-transition binding; reporter history; JSM project support; streaming.
 - **Could:** `rovo:mcp` tools; Teamwork Graph owner routing; Marketplace listing submission.
 - **Won't:** auto-close or auto-reply; executing reporter scripts; out-of-band SSRF; browser-based XSS; targets inside private networks; bounty amounts.
 
@@ -56,6 +74,26 @@ Supported in v1: broken access control / IDOR (two accounts), missing authentica
 
 ## Measurement for the pitch (we take it ourselves)
 - A labelled set: real reproducible reports written in varied styles against the demo app, plus AI-style fakes, plus public slop reports curl disclosed on HackerOne (expected verdict: not auto-reproducible, never reproduced). Report verdict accuracy, false "reproduced" count (target 0), median time per report and cost per report. The set and the script go in the repo so judges can rerun it. We state plainly that the set is ours.
+
+## Cost (Right pays; estimates checked 5 Dec 2026)
+| Item | Price | Through 3 Feb 2027 |
+|---|---|---|
+| Velidra service, Render Starter (always on) | about $7 / month | about $21 |
+| Postgres, Render Basic-256mb | about $6 / month | about $18 |
+| Demo invoices app, Render Starter (always on for judges) | about $7 / month | about $21 |
+| Model: Claude Opus 5.5 ($4 in / $20 out per million tokens). One report: about 3k input, 800 output plus thinking, so about **$0.03 to $0.07** | build and eval about 600 calls; judging about 300 calls | about $25 to $60 |
+| Forge hosting, Atlassian demo site | free tier | $0 |
+| **Total** | | **about $85 to $120**, capped by a spending limit on the Anthropic console |
+Render prices come from Render staff posts and aggregators, not a verified price table; confirm on render.com/pricing. The model is only used to turn report text into a request plan, so cost grows with reports, not with replays. A cheaper model (Sonnet 5.5 or Haiku 5.5) is possible later if the eval shows the same accuracy; that is Right's call.
+
+## Demo (what the video and a judge will see)
+1. Install from the link, open the Security reports project, click **Load sample reports**: five reports appear against the pre-verified demo app.
+2. Assign the AI-written "critical IDOR" to Velidra. Status streams in Jira: plan, smoke test passed, exploit 403, control 403. **Did not reproduce**, with both responses in the panel and a polite draft reply.
+3. Assign the real IDOR. Account A gets account B's invoice (200, B's email highlighted); control shows A only sees its own. **Reproduced**. Duplicate report is flagged as a duplicate of this one.
+4. A report whose replay would delete data: Velidra pauses and asks for approval in Refine in Chat.
+5. The developer "fixes" the bug (the demo app has a toggle), moves the fix to Done. Velidra replays: **Fix verified**, before and after side by side.
+6. The SSRF report: **Not auto-reproducible**, with the reason. Honest limits on screen.
+7. Close on the measurement from our labelled set.
 
 ## Riskiest unknowns and fallbacks
 1. **Agent connector behaviour on a real site** (production environment, A2A details, polling): spike first with the official sample. Fallback: `rovo:agent` with actions calling the same backend through a Forge remote.

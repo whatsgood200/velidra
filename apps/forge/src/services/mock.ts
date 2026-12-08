@@ -5,6 +5,8 @@
 
 import { kvs } from "@forge/kvs";
 import fixtures from "../fixtures/samples.json";
+import { splitDuplicates } from "../lib/duplicates";
+import { proofLine } from "../lib/proof";
 import { draftReply } from "../lib/reply";
 import type { Exchange, RunView, TargetView, VerdictKind } from "../lib/types";
 import type { ReproduceInput, VelidraService } from "./service";
@@ -42,7 +44,7 @@ export class MockService implements VelidraService {
   async getRun(issueKey: string): Promise<RunView> {
     const run = (await kvs.get(`run:${issueKey}`)) as StoredRun | undefined;
     if (!run) return emptyRun(true);
-    return { ...run, duplicates: await this.duplicates(run.projectKey, run.fingerprint, issueKey) };
+    return { ...run, duplicates: await this.duplicates(run.projectKey, run.fingerprint, issueKey), proof: proofLine(run.exchanges, await this.getTarget(run.projectKey)) };
   }
 
   async reproduce(input: ReproduceInput): Promise<RunView> {
@@ -68,9 +70,9 @@ export class MockService implements VelidraService {
     await kvs.set(`run:${input.issueKey}`, run);
     if (run.fingerprint) await this.index(input.projectKey, run.fingerprint, input.issueKey, input.summary);
     const duplicates = await this.duplicates(input.projectKey, run.fingerprint, input.issueKey);
-    const duplicateOf = run.verdict === "reproduced" ? (duplicates[0]?.key ?? null) : null;
-    const withReply = { ...run, duplicates, draftReply: run.verdict ? draftReply(run.verdict, { vulnClass: run.vulnClass, summary: run.summary, duplicateOf }) || null : null };
-    await kvs.set(`run:${input.issueKey}`, { ...withReply, duplicates: [] });
+    const duplicateOf = run.verdict === "reproduced" ? (duplicates.earlier[0]?.key ?? null) : null;
+    const withReply = { ...run, duplicates, proof: proofLine(run.exchanges, target), fixDeployed: target?.isDemo ? target.fixDeployed : null, draftReply: run.verdict ? draftReply(run.verdict, { vulnClass: run.vulnClass, summary: run.summary, duplicateOf }) || null : null };
+    await kvs.set(`run:${input.issueKey}`, { ...withReply, duplicates: { earlier: [], later: [] }, proof: null });
     return withReply;
   }
 
@@ -95,9 +97,9 @@ export class MockService implements VelidraService {
   }
 
   private async duplicates(projectKey: string, fp: string | null, issueKey: string) {
-    if (!fp) return [];
+    if (!fp) return { earlier: [], later: [] };
     const list = ((await kvs.get(`fp:${projectKey}:${await hash(fp)}`)) as { key: string; summary: string }[] | undefined) ?? [];
-    return list.filter((x) => x.key !== issueKey);
+    return splitDuplicates(issueKey, list);
   }
 
   async getTarget(projectKey: string): Promise<TargetView | null> {
@@ -145,7 +147,7 @@ export class MockService implements VelidraService {
 }
 
 export function emptyRun(mock: boolean): RunView {
-  return { status: "not_run", verdict: null, summary: "", vulnClass: null, planOrigin: null, fingerprint: null, exchanges: [], duplicates: [], draftReply: null, ranAt: null, mock };
+  return { status: "not_run", verdict: null, summary: "", vulnClass: null, planOrigin: null, fingerprint: null, exchanges: [], duplicates: { earlier: [], later: [] }, proof: null, fixDeployed: null, draftReply: null, ranAt: null, mock };
 }
 
 function now() {

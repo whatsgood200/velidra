@@ -6,7 +6,7 @@
   "scripts": {
     "lint": "forge lint",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@forge/api": "^8.5.1",
@@ -19,7 +19,7 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/react": "^18.3.32",
-    "typescript": "^7.0.2",
+    "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
 }

@@ -93,6 +93,13 @@ resolver.define("setFixDeployed", ({ payload, context }) =>
   wrap("setFixDeployed", () => settingsOnly(context) && service.setFixDeployed(projectKey(context as Ctx), (payload as { fixed?: unknown })?.fixed === true)),
 );
 
+resolver.define("getSamples", ({ context }) =>
+  wrap("getSamples", async () => {
+    assertModule(context, [SETTINGS]);
+    return ((await kvs.get(`samples:${projectKey(context as Ctx)}`)) as { key: string; summary: string }[] | undefined) ?? null;
+  }),
+);
+
 resolver.define("loadSamples", ({ context }) =>
   wrap("loadSamples", async () => {
     assertModule(context, [SETTINGS]);

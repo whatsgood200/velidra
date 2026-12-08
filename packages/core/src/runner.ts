@@ -43,7 +43,7 @@ export async function reproduce(plan: ReproPlan, target: Target, opts: RunOption
 
   // Smoke test: both accounts must work before any negative verdict means anything.
   for (const role of ["A", "B"] as const) {
-    const smoke = await send(`smoke-${role}`, buildRequest({ method: "GET", path: target.smokePath, headers: {}, body: null, role }, target), opts);
+    const smoke = await send(`smoke-${role}`, role, buildRequest({ method: "GET", path: target.smokePath, headers: {}, body: null, role }, target), opts);
     exchanges.push(smoke);
     if (!smoke.response || smoke.response.status < 200 || smoke.response.status >= 300) {
       const got = smoke.response ? `HTTP ${smoke.response.status}` : smoke.error;
@@ -55,9 +55,9 @@ export async function reproduce(plan: ReproPlan, target: Target, opts: RunOption
     }
   }
 
-  const exploit = await send("exploit", exploitReq, opts);
+  const exploit = await send("exploit", plan.exploit.role, exploitReq, opts);
   exchanges.push(exploit);
-  const control = await send("control", controlReq, opts);
+  const control = await send("control", plan.control.role, controlReq, opts);
   exchanges.push(control);
 
   if (!exploit.response || !control.response) {
@@ -85,8 +85,10 @@ export async function reproduce(plan: ReproPlan, target: Target, opts: RunOption
 function describe(plan: ReproPlan, exploit: RecordedExchange): { yes: string; no: string } {
   const req = `${exploit.request.method} ${new URL(exploit.request.url).pathname}`;
   switch (plan.vulnClass) {
-    case "idor":
-      return { yes: `account A read account B's data with ${req}.`, no: `account A could not read account B's data with ${req}` };
+    case "idor": {
+      const verb = SAFE_METHODS.includes(plan.exploit.method) ? "read" : "changed";
+      return { yes: `account A ${verb} account B's data with ${req}.`, no: `account A could not ${verb === "read" ? "read" : "change"} account B's data with ${req}` };
+    }
     case "missing_auth":
       return { yes: `${req} returned protected data with no session.`, no: `${req} refused a request with no session` };
     case "reflected_xss":
@@ -153,11 +155,12 @@ export function assertEgress(url: URL, target: Target): void {
   if (PRIVATE_V4.some((re) => re.test(host)) || host === "::1" || /^f[cd]/.test(host) || /^fe80:/.test(host)) throw new EgressError(`Refused: ${host} is a private address.`);
 }
 
-async function send(label: RecordedExchange["label"], req: Request, opts: RunOptions): Promise<RecordedExchange> {
+async function send(label: RecordedExchange["label"], role: RecordedExchange["role"], req: Request, opts: RunOptions): Promise<RecordedExchange> {
   const started = Date.now();
   const bodyText = req.body ? await req.clone().text() : null;
   const record: RecordedExchange = {
     label,
+    role,
     request: { method: req.method as RecordedExchange["request"]["method"], url: req.url, headers: redact(req.headers), body: bodyText },
     response: null,
     error: null,

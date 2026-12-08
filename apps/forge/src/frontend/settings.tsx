@@ -33,8 +33,11 @@ function App() {
   const [created, setCreated] = useState<{ key: string; summary: string }[] | null>(null);
 
   useEffect(() => {
-    call<TargetView | null>("getTarget")
-      .then((t) => setTarget(t))
+    Promise.all([call<TargetView | null>("getTarget"), call<{ key: string; summary: string }[] | null>("getSamples")])
+      .then(([t, samples]) => {
+        setTarget(t);
+        setCreated(samples);
+      })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoaded(true));
   }, []);
@@ -153,7 +156,7 @@ function App() {
             <Heading size="small">4. Sample reports</Heading>
             <Text>Creates 9 work items in this project: real and AI-written reports against Ledgerly, including a duplicate, an unsupported SSRF claim and a request that changes data. Open one and click "Reproduce now" in the Velidra panel.</Text>
             {created ? (
-              <SectionMessage appearance="success" title={`Created ${created.length} work items`}>
+              <SectionMessage appearance="success" title={`${created.length} sample work items in this project`}>
                 {created.map((c) => (
                   <Text key={c.key}>
                     <Link href={`/browse/${c.key}`}>{c.key}</Link> {c.summary}

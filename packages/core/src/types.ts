@@ -81,6 +81,8 @@ export interface ReproPlan {
 
 export interface RecordedExchange {
   label: "smoke-A" | "smoke-B" | "exploit" | "control";
+  /** Which session sent it: a test account, or none. */
+  role: Role;
   request: { method: HttpMethod; url: string; headers: Record<string, string>; body: string | null };
   response: { status: number; headers: Record<string, string>; body: string; truncated: boolean } | null;
   error: string | null;

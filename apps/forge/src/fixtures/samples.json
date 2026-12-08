@@ -18,6 +18,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -39,6 +40,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -60,6 +62,7 @@
           },
           {
             "label": "exploit",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1042",
@@ -82,6 +85,7 @@
           },
           {
             "label": "control",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1041",
@@ -111,6 +115,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -132,6 +137,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -153,6 +159,7 @@
           },
           {
             "label": "exploit",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1042",
@@ -175,6 +182,7 @@
           },
           {
             "label": "control",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1041",
@@ -215,6 +223,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -236,6 +245,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -257,6 +267,7 @@
           },
           {
             "label": "exploit",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/accounts/u_2002/billing",
@@ -279,6 +290,7 @@
           },
           {
             "label": "control",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/accounts/u_1001/billing",
@@ -308,6 +320,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -329,6 +342,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -350,6 +364,7 @@
           },
           {
             "label": "exploit",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/accounts/u_2002/billing",
@@ -372,6 +387,7 @@
           },
           {
             "label": "control",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/accounts/u_1001/billing",
@@ -412,6 +428,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -433,6 +450,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -454,6 +472,7 @@
           },
           {
             "label": "exploit",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1043",
@@ -475,6 +494,7 @@
           },
           {
             "label": "control",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1044",
@@ -503,6 +523,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -524,6 +545,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -545,6 +567,7 @@
           },
           {
             "label": "exploit",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1043",
@@ -566,6 +589,7 @@
           },
           {
             "label": "control",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1044",
@@ -605,6 +629,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -626,6 +651,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -647,6 +673,7 @@
           },
           {
             "label": "exploit",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/search?q=%3Cvelidra-d3m0%3E",
@@ -668,6 +695,7 @@
           },
           {
             "label": "control",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/search?q=velidrad3m0",
@@ -696,6 +724,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -717,6 +746,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -738,6 +768,7 @@
           },
           {
             "label": "exploit",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/search?q=%3Cvelidra-d3m0%3E",
@@ -759,6 +790,7 @@
           },
           {
             "label": "control",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/search?q=velidrad3m0",
@@ -811,6 +843,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -832,6 +865,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -853,6 +887,7 @@
           },
           {
             "label": "exploit",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/logout?next=https%3A%2F%2Fvelidra-canary.invalid%2Fvelidra-d3m0",
@@ -872,6 +907,7 @@
           },
           {
             "label": "control",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/logout?next=%2F",
@@ -898,6 +934,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -919,6 +956,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -940,6 +978,7 @@
           },
           {
             "label": "exploit",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/logout?next=https%3A%2F%2Fvelidra-canary.invalid%2Fvelidra-d3m0",
@@ -959,6 +998,7 @@
           },
           {
             "label": "control",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/logout?next=%2F",
@@ -997,10 +1037,11 @@
       },
       "verdictApproved": {
         "kind": "reproduced",
-        "summary": "Reproduced: account A read account B's data with POST /t/judgedemo01/api/invoices/1042/void.",
+        "summary": "Reproduced: account A changed account B's data with POST /t/judgedemo01/api/invoices/1042/void.",
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -1022,6 +1063,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -1043,6 +1085,7 @@
           },
           {
             "label": "exploit",
+            "role": "A",
             "request": {
               "method": "POST",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1042/void",
@@ -1064,6 +1107,7 @@
           },
           {
             "label": "control",
+            "role": "A",
             "request": {
               "method": "POST",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1041/void",
@@ -1092,10 +1136,11 @@
       },
       "verdictApprovedAfterFix": {
         "kind": "did_not_reproduce",
-        "summary": "Did not reproduce: account A could not read account B's data with POST /t/judgedemo01/api/invoices/1042/void (HTTP 404).",
+        "summary": "Did not reproduce: account A could not change account B's data with POST /t/judgedemo01/api/invoices/1042/void (HTTP 404).",
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -1117,6 +1162,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -1138,6 +1184,7 @@
           },
           {
             "label": "exploit",
+            "role": "A",
             "request": {
               "method": "POST",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1042/void",
@@ -1159,6 +1206,7 @@
           },
           {
             "label": "control",
+            "role": "A",
             "request": {
               "method": "POST",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1041/void",
@@ -1210,6 +1258,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -1231,6 +1280,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -1252,6 +1302,7 @@
           },
           {
             "label": "exploit",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1042/pdf",
@@ -1271,6 +1322,7 @@
           },
           {
             "label": "control",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1042/pdf",
@@ -1299,6 +1351,7 @@
         "exchanges": [
           {
             "label": "smoke-A",
+            "role": "A",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -1320,6 +1373,7 @@
           },
           {
             "label": "smoke-B",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/me",
@@ -1341,6 +1395,7 @@
           },
           {
             "label": "exploit",
+            "role": "anonymous",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1042/pdf",
@@ -1360,6 +1415,7 @@
           },
           {
             "label": "control",
+            "role": "B",
             "request": {
               "method": "GET",
               "url": "https://ledgerly-demo.velidra.workers.dev/t/judgedemo01/api/invoices/1042/pdf",

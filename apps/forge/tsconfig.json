@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "jsx": "react", "types": ["node"] },
+  "compilerOptions": { "jsx": "react", "types": ["node"], "noEmit": false, "sourceMap": true },
   "include": ["src", "test"]
 }

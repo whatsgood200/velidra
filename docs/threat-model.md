@@ -39,3 +39,6 @@ Scope of v1: the Forge app only (issue panel, project settings page, resolvers, 
 | 3 | Repeated "Load sample reports" calls create 9 issues each | Low / Low | Fix | Idempotent per project: the created list is stored and returned on later calls | Manual check on the demo site |
 | 4 | Reply text is user-supplied | Low | Accept | Posted as the clicking user, through Jira, with their permissions, capped at 10,000 characters; it is what they could already type in a comment | n/a |
 | 5 | Report text could try to steer a future model step | n/a in v1 / High | Deferred to the service review | Typed plan, verdict computed from responses, human sends every reply (docs/plan.md) | to be written with the service |
+
+## Redeploy review: v1.1 (8 Dec 2026)
+Changes: new `getSamples` resolver (read-only, settings page only, same module check); panel shows a proof line and fix state; duplicates split into earlier and later; data-changing replays say "changed". No new scopes, egress or entry points beyond `getSamples`. No new findings. Regression test added for the duplicate-order bug (`apps/forge/test/duplicates.test.ts`).

@@ -27,7 +27,7 @@ import { call } from "./call";
 import type { Exchange, RunView, TargetView } from "../lib/types";
 import { CLASS_LABEL, VERDICT, statusAppearance } from "./verdict";
 
-const card = xcss({ borderColor: "color.border", borderStyle: "solid", borderWidth: "border.width", borderRadius: "border.radius", padding: "space.150" });
+const card = xcss({ width: "100%", borderColor: "color.border", borderStyle: "solid", borderWidth: "border.width", borderRadius: "border.radius", padding: "space.150" });
 
 function App() {
   const [run, setRun] = useState<RunView | null>(null);
@@ -88,13 +88,24 @@ function App() {
       {run && run.status === "done" && run.verdict && (
         <Stack space="space.200">
           <Stack space="space.075">
-            <Inline space="space.100" alignBlock="center">
-              <Lozenge appearance={VERDICT[run.verdict].appearance} isBold>
-                {VERDICT[run.verdict].label}
-              </Lozenge>
-              {run.vulnClass && <Text>{CLASS_LABEL[run.vulnClass] ?? run.vulnClass}</Text>}
+            <Inline space="space.100" alignBlock="center" spread="space-between">
+              <Inline space="space.100" alignBlock="center">
+                <Lozenge appearance={VERDICT[run.verdict].appearance} isBold>
+                  {VERDICT[run.verdict].label}
+                </Lozenge>
+                {run.vulnClass && <Text>{CLASS_LABEL[run.vulnClass] ?? run.vulnClass}</Text>}
+              </Inline>
+              <Button isDisabled={busy !== null} onClick={() => reproduce(false)}>
+                {busy === "run" ? "Reproducing..." : "Run again"}
+              </Button>
             </Inline>
             <Text>{run.summary}</Text>
+            {run.proof && <Text weight="medium">{run.proof}</Text>}
+            {run.fixDeployed !== null && (
+              <Text size="small" color="color.text.subtlest">
+                {run.fixDeployed ? "Ran with Ledgerly's fix deployed." : "Ran with Ledgerly's bug present (fix not deployed)."}
+              </Text>
+            )}
           </Stack>
 
           {run.verdict === "awaiting_approval" && (
@@ -106,9 +117,19 @@ function App() {
             </SectionMessage>
           )}
 
-          {run.duplicates.length > 0 && (
-            <SectionMessage appearance="information" title="Same bug as an earlier report">
-              {run.duplicates.map((d) => (
+          {run.duplicates.earlier.length > 0 && (
+            <SectionMessage appearance="information" title="Duplicate of an earlier report">
+              {run.duplicates.earlier.map((d) => (
+                <Text key={d.key}>
+                  <Link href={`/browse/${d.key}`}>{d.key}</Link> {d.summary}
+                </Text>
+              ))}
+            </SectionMessage>
+          )}
+          {run.duplicates.earlier.length === 0 && run.duplicates.later.length > 0 && (
+            <SectionMessage appearance="discovery" title="Later reports of the same bug">
+              <Text>This is the first report of this bug. These arrived later and are duplicates of it:</Text>
+              {run.duplicates.later.map((d) => (
                 <Text key={d.key}>
                   <Link href={`/browse/${d.key}`}>{d.key}</Link> {d.summary}
                 </Text>
@@ -136,14 +157,9 @@ function App() {
             </Stack>
           )}
 
-          <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Button isDisabled={busy !== null} onClick={() => reproduce(false)}>
-              {busy === "run" ? "Reproducing..." : "Run again"}
-            </Button>
-            <Text size="small" color="color.text.subtlest">
-              {footer(run)}
-            </Text>
-          </Inline>
+          <Text size="small" color="color.text.subtlest">
+            {footer(run)}
+          </Text>
         </Stack>
       )}
       {run?.mock && (
@@ -211,7 +227,7 @@ function ExchangeView({ exchange: e }: { exchange: Exchange }) {
     <Box xcss={card}>
       <Stack space="space.100">
         <Inline space="space.100" alignBlock="center">
-          <Strong>{ROLE_NOTE[e.label]}</Strong>
+          <Strong>{headline(e)}</Strong>
           <Lozenge appearance={statusAppearance(e.response?.status)}>{e.response ? `HTTP ${e.response.status}` : "failed"}</Lozenge>
         </Inline>
         <Text size="small">Request</Text>
@@ -223,12 +239,19 @@ function ExchangeView({ exchange: e }: { exchange: Exchange }) {
   );
 }
 
-const ROLE_NOTE: Record<Exchange["label"], string> = {
-  exploit: "The reported request, sent as the test account",
-  control: "Control: the same request where the bug should not show",
-  "smoke-A": "Account A can sign in",
-  "smoke-B": "Account B can sign in",
-};
+function headline(e: Exchange): string {
+  const as = e.role === "anonymous" ? "with no session" : `as account ${e.role}`;
+  switch (e.label) {
+    case "exploit":
+      return `The reported request, sent ${as}`;
+    case "control":
+      return `Control, sent ${as}: where the bug should not show`;
+    case "smoke-A":
+      return "Smoke test: account A is signed in";
+    case "smoke-B":
+      return "Smoke test: account B is signed in";
+  }
+}
 
 function pretty(body: string): string {
   try {

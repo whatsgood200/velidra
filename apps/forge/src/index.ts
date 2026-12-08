@@ -4,6 +4,8 @@
 import Resolver from "@forge/resolver";
 import api, { route } from "@forge/api";
 import { textToAdf, toAdf } from "./lib/adf";
+import { PANEL, SETTINGS, assertModule } from "./lib/guard";
+import { kvs } from "@forge/kvs";
 import { MockService, SAMPLES } from "./services/mock";
 import type { VelidraService } from "./services/service";
 
@@ -53,6 +55,7 @@ async function jira(path: ReturnType<typeof route>, init?: { method?: string; bo
 
 resolver.define("getRun", ({ context }) =>
   wrap("getRun", async () => {
+    assertModule(context, [PANEL]);
     const key = issueKey(context as Ctx);
     const pk = (context as Ctx).extension.project?.key ?? key.split("-")[0]!;
     return { run: await service.getRun(key), target: await service.getTarget(pk) };
@@ -61,14 +64,19 @@ resolver.define("getRun", ({ context }) =>
 
 resolver.define("reproduce", ({ payload, context }) =>
   wrap("reproduce", async () => {
+    assertModule(context, [PANEL]);
     const key = issueKey(context as Ctx);
+    const approved = (payload as { approved?: unknown })?.approved === true;
+    // Approving a state-changing replay needs edit rights on the work item, not just view.
+    if (approved && !(await canEdit(key))) throw new Error("Only people who can edit this work item can approve a replay that changes data.");
     const issue = (await jira(route`/rest/api/3/issue/${key}?fields=summary,project`)) as { fields: { summary: string; project: { key: string } } };
-    return service.reproduce({ issueKey: key, projectKey: issue.fields.project.key, summary: issue.fields.summary, approved: (payload as { approved?: unknown })?.approved === true });
+    return service.reproduce({ issueKey: key, projectKey: issue.fields.project.key, summary: issue.fields.summary, approved });
   }),
 );
 
 resolver.define("postReply", ({ payload, context }) =>
   wrap("postReply", async () => {
+    assertModule(context, [PANEL]);
     const key = issueKey(context as Ctx);
     const text = String((payload as { text?: unknown })?.text ?? "").trim();
     if (text.length === 0) throw new Error("The reply is empty.");
@@ -78,16 +86,20 @@ resolver.define("postReply", ({ payload, context }) =>
   }),
 );
 
-resolver.define("getTarget", ({ context }) => wrap("getTarget", () => service.getTarget(projectKey(context as Ctx))));
-resolver.define("useDemoTarget", ({ context }) => wrap("useDemoTarget", () => service.useDemoTarget(projectKey(context as Ctx))));
-resolver.define("verifyTarget", ({ context }) => wrap("verifyTarget", () => service.verifyTarget(projectKey(context as Ctx))));
+resolver.define("getTarget", ({ context }) => wrap("getTarget", () => settingsOnly(context) && service.getTarget(projectKey(context as Ctx))));
+resolver.define("useDemoTarget", ({ context }) => wrap("useDemoTarget", () => settingsOnly(context) && service.useDemoTarget(projectKey(context as Ctx))));
+resolver.define("verifyTarget", ({ context }) => wrap("verifyTarget", () => settingsOnly(context) && service.verifyTarget(projectKey(context as Ctx))));
 resolver.define("setFixDeployed", ({ payload, context }) =>
-  wrap("setFixDeployed", () => service.setFixDeployed(projectKey(context as Ctx), (payload as { fixed?: unknown })?.fixed === true)),
+  wrap("setFixDeployed", () => settingsOnly(context) && service.setFixDeployed(projectKey(context as Ctx), (payload as { fixed?: unknown })?.fixed === true)),
 );
 
 resolver.define("loadSamples", ({ context }) =>
   wrap("loadSamples", async () => {
+    assertModule(context, [SETTINGS]);
     const pk = projectKey(context as Ctx);
+    // Idempotent: a second click (or a replayed call) never creates the samples twice.
+    const existing = (await kvs.get(`samples:${pk}`)) as { key: string; summary: string }[] | undefined;
+    if (existing) return existing;
     const project = (await jira(route`/rest/api/3/project/${pk}`)) as { issueTypes: { id: string; name: string; subtask: boolean }[] };
     const types = project.issueTypes.filter((t) => !t.subtask);
     const type = types.find((t) => /^bug$/i.test(t.name)) ?? types.find((t) => /^task$/i.test(t.name)) ?? types[0];
@@ -101,8 +113,19 @@ resolver.define("loadSamples", ({ context }) =>
       await service.markSample(issue.key, s.id);
       created.push({ key: issue.key, summary: s.summary });
     }
+    await kvs.set(`samples:${pk}`, created);
     return created;
   }),
 );
+
+function settingsOnly(context: unknown): true {
+  assertModule(context, [SETTINGS]);
+  return true;
+}
+
+async function canEdit(key: string): Promise<boolean> {
+  const res = (await jira(route`/rest/api/3/mypermissions?issueKey=${key}&permissions=EDIT_ISSUES`)) as { permissions: { EDIT_ISSUES?: { havePermission: boolean } } };
+  return res.permissions.EDIT_ISSUES?.havePermission === true;
+}
 
 export const handler = resolver.getDefinitions();

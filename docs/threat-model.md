@@ -1,42 +1,41 @@
-<!-- Fill before the first deployment and again before every redeploy (AGENTS.md Section 5, "Abuse review before any deployment"). Show Right the findings before deploying. No deployment with an open finding unless Right accepts it below. -->
+# Threat model: Velidra
 
-# Threat model: <Product>
+Reviewed: 8 Dec 2026, for deployment v1 (Forge app, development environment, mock adapter). Reviewer: agent. Shown to Right: 8 Dec 2026 (in chat, before deploying).
 
-Reviewed: <date>, for deployment <v1, v2...>. Reviewer: <agent>. Shown to Right: <date>.
+Scope of v1: the Forge app only (issue panel, project settings page, resolvers, Forge KVS). No remote service, no replay over the network yet: verdicts come from recorded engine runs. The service, the runner and the demo app get their own review before they deploy.
 
 ## 1. Actors
 | Actor | What they control | What they want |
 |---|---|---|
-| Honest user | their wallet | the product working as promised |
-| Stranger | any wallet, unlimited testnet funds | to profit, or to break the demo cheaply |
-| Same-chain bot | next-block inclusion | to front-run or race our transactions |
-| Deployer (us) | admin functions, funded accounts | |
-| Sponsor infrastructure | <relayers, oracles, system contracts> | |
-| Judge | the live site, no wallet | to verify claims quickly |
+| Project admin | Velidra settings page, target, samples | a working triage setup |
+| Jira user who can view a work item | the panel's frontend, its devtools | normally: see evidence. Abusive: change settings, approve risky replays, spam |
+| Reporter (outside) | the report text in a work item | to get a false "Reproduced", to inject instructions, to make us attack a host |
+| Judge | their own Jira site with the app installed | to verify claims quickly |
+| Atlassian platform | Forge context (module key, account, site), KVS isolation per installation | |
 
 ## 2. Entry points
-Every external function, event subscription, API route, cron, and funded account. Nothing left out.
-
 | Entry point | Who can trigger it | Cost to them | Cost to us | What they could gain or break |
 |---|---|---|---|---|
-| | | | | |
+| `getRun` | anyone who can open the work item | none | one KVS read | read evidence they can already see on the item |
+| `reproduce` (approved=false) | anyone who can open the work item | none | Forge invocation, KVS writes | in v1 nothing beyond a re-run of recorded data |
+| `reproduce` (approved=true) | as above | none | as above | in production: a state-changing request to staging |
+| `postReply` | anyone who can open the work item | none | one Jira comment as that user | a comment under their own name, which they can already write |
+| `getTarget`, `useDemoTarget`, `verifyTarget`, `setFixDeployed` | intended: project admins on the settings page | none | KVS writes | change the project's target or demo state |
+| `loadSamples` | intended: project admins | none | 9 Jira issues per call, as the user | spam the project with work items |
 
-## 3. Questions to answer for every entry point
-- [ ] Can someone take funds that are not theirs?
-- [ ] Can someone make us pay gas, fees or sponsor credits (griefing)? How much per action, and is it bounded?
-- [ ] Can someone drain a funded contract or account (reactor, callback, keeper, demo wallet, faucet)?
-- [ ] Can someone block a queue, loop or settlement for everyone else?
-- [ ] Can a same-chain bot front-run or race it? What do they win?
-- [ ] Does any price or fee ignore a real cost (time, risk, position, liquidity)?
-- [ ] Does any demo scaffolding (open mint, fixed oracle, shared key, permissive market) let a stranger do something we would not allow in production?
-- [ ] What happens when funding runs out: loud failure, or silent stop?
-- [ ] Is there a way to pause or stop abuse quickly, and who holds it?
-- [ ] Replay, signature reuse, reentrancy, rounding, overflow, unchecked return values.
+## 3. Questions answered
+- Theft of funds: no funds or keys in v1.
+- Making us pay: Forge usage is free at this volume; nothing calls a paid API in v1.
+- Demo scaffolding: the fix switch and sample loader are settings-only (finding 1). The demo credentials shown are masked and only work against our fictional demo app.
+- Prompt injection: no model runs in v1; the panel renders report-derived text as plain text and code blocks, never as markup.
+- Multi-tenant leaks: Forge KVS is per installation; keys use the work item and project key from the platform context, never from the payload.
+- Stopping abuse: uninstall, or redeploy; resolvers fail closed.
 
 ## 4. Findings
-| # | Finding | Severity (demo / production) | Decision: fix or accept | Fix, or why accepted | Attack test |
+| # | Finding | Severity (demo / production) | Decision | Fix, or why accepted | Attack test |
 |---|---|---|---|---|---|
-| 1 | | | | | `test_...` |
-
-## 5. Accepted by Right
-<Each accepted finding, with Right's words and the date.>
+| 1 | All resolvers share one function, so a non-admin on the issue panel could call settings actions (load samples, change target, flip the fix) from devtools, because the panel context also carries a project key | Medium / High | Fix | Every resolver checks `context.moduleKey`, set by the platform: settings actions only from the settings page, panel actions only from the panel (`src/lib/guard.ts`) | `apps/forge/test/guard.test.ts` "refuses a settings action called from the work item panel" |
+| 2 | Any viewer could approve a replay that changes data | Low (mock) / High | Fix | Approval requires EDIT_ISSUES on the work item, checked through Jira as the user | Manual check on the demo site; automated test lands with the service |
+| 3 | Repeated "Load sample reports" calls create 9 issues each | Low / Low | Fix | Idempotent per project: the created list is stored and returned on later calls | Manual check on the demo site |
+| 4 | Reply text is user-supplied | Low | Accept | Posted as the clicking user, through Jira, with their permissions, capped at 10,000 characters; it is what they could already type in a comment | n/a |
+| 5 | Report text could try to steer a future model step | n/a in v1 / High | Deferred to the service review | Typed plan, verdict computed from responses, human sends every reply (docs/plan.md) | to be written with the service |

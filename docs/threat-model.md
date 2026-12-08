@@ -42,3 +42,6 @@ Scope of v1: the Forge app only (issue panel, project settings page, resolvers, 
 
 ## Redeploy review: v1.1 (8 Dec 2026)
 Changes: new `getSamples` resolver (read-only, settings page only, same module check); panel shows a proof line and fix state; duplicates split into earlier and later; data-changing replays say "changed". No new scopes, egress or entry points beyond `getSamples`. No new findings. Regression test added for the duplicate-order bug (`apps/forge/test/duplicates.test.ts`).
+
+## Redeploy review: v1.2 (8 Dec 2026)
+Changes: new `jira:projectPage` module (triage queue) and `getQueue` resolver, read-only, callable only from the queue page (module check, test in `apps/forge/test/guard.test.ts`). It lists runs stored for the caller's project only (KVS prefix `run:<projectKey>-` from the platform context). Jira shows project pages to users who can browse the project, who can already open each work item and its panel. Panel gains the decision checklist (display only). No new scopes or egress. No new findings.

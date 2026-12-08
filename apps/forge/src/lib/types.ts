@@ -47,3 +47,12 @@ export interface TargetView {
   isDemo: boolean;
   fixDeployed: boolean;
 }
+
+export interface QueueRow {
+  key: string;
+  summary: string;
+  verdict: VerdictKind | null;
+  vulnClass: string | null;
+  duplicateOf: string | null;
+  ranAt: string | null;
+}

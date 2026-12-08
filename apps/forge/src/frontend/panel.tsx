@@ -8,6 +8,7 @@ import ForgeReconciler, {
   ButtonGroup,
   CodeBlock,
   Heading,
+  Icon,
   Inline,
   Link,
   Lozenge,
@@ -26,6 +27,7 @@ import ForgeReconciler, {
 import { call } from "./call";
 import type { Exchange, RunView, TargetView } from "../lib/types";
 import { CLASS_LABEL, VERDICT, statusAppearance } from "./verdict";
+import { decisionSteps } from "../lib/decision";
 
 const card = xcss({ width: "100%", borderColor: "color.border", borderStyle: "solid", borderWidth: "border.width", borderRadius: "border.radius", padding: "space.150" });
 
@@ -108,6 +110,8 @@ function App() {
             )}
           </Stack>
 
+          <Decision run={run} />
+
           {run.verdict === "awaiting_approval" && (
             <SectionMessage appearance="warning" title="This replay changes data">
               <Text>Velidra only sends requests that can change data after a person approves them. The request goes to the verified staging target with the test accounts.</Text>
@@ -167,6 +171,30 @@ function App() {
           Preview build: verdicts and evidence are recorded runs of the Velidra engine against the Ledgerly demo app. Live replay arrives when the service is connected.
         </Text>
       )}
+    </Stack>
+  );
+}
+
+function Decision({ run }: { run: RunView }) {
+  const steps = decisionSteps(run);
+  if (steps.length === 0) return null;
+  return (
+    <Stack space="space.075">
+      <Heading size="xsmall">How Velidra decided</Heading>
+      {steps.map((step, i) => (
+        <Inline key={i} space="space.075" alignBlock="center">
+          <Icon
+            glyph={step.ok === true ? "check-circle" : step.ok === false ? "cross-circle" : "minus"}
+            label={step.ok === true ? "Passed" : step.ok === false ? "Failed" : "Skipped"}
+            color={step.ok === true ? "color.icon.success" : step.ok === false ? "color.icon.danger" : "color.icon.subtle"}
+            size="small"
+          />
+          <Text>{step.text}</Text>
+        </Inline>
+      ))}
+      <Text size="small" color="color.text.subtlest">
+        The verdict comes from these responses. No model decides it.
+      </Text>
     </Stack>
   );
 }

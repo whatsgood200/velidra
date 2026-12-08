@@ -2,7 +2,7 @@
 // (real engine output recorded from the demo app); Phase 4 swaps in the remote
 // A2A service without touching the UI.
 
-import type { RunView, TargetView } from "../lib/types";
+import type { QueueRow, RunView, TargetView } from "../lib/types";
 
 export interface ReproduceInput {
   issueKey: string;
@@ -15,6 +15,8 @@ export interface VelidraService {
   readonly mock: boolean;
   getRun(issueKey: string): Promise<RunView>;
   reproduce(input: ReproduceInput): Promise<RunView>;
+  /** Every checked report in a project, for the triage queue. */
+  listRuns(projectKey: string): Promise<QueueRow[]>;
   getTarget(projectKey: string): Promise<TargetView | null>;
   useDemoTarget(projectKey: string): Promise<TargetView>;
   verifyTarget(projectKey: string): Promise<TargetView>;

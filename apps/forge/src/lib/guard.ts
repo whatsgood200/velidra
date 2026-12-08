@@ -5,6 +5,7 @@
 
 export const PANEL = "velidra-evidence-panel";
 export const SETTINGS = "velidra-project-settings";
+export const QUEUE = "velidra-triage-queue";
 
 export function assertModule(context: unknown, allowed: readonly string[]): void {
   const key = (context as { moduleKey?: unknown } | null)?.moduleKey;

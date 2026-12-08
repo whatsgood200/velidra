@@ -1,6 +1,6 @@
-# Velidra Forge app. The app id is written by `forge register`.
+# Velidra Forge app.
 # The agent connector (rovo:agentConnector + endpoint + remote) is added once the
-# A2A service is deployed on Cloudflare Workers; until then the panel and
+# A2A service is deployed on Cloudflare Workers; until then the panel, queue and
 # settings run on the mock adapter in src/services.
 modules:
   jira:issuePanel:
@@ -10,6 +10,14 @@ modules:
         function: resolver
       render: native
       title: Velidra
+      icon: resource:icons;velidra.svg
+  jira:projectPage:
+    - key: velidra-triage-queue
+      resource: queue
+      resolver:
+        function: resolver
+      render: native
+      title: Velidra triage
       icon: resource:icons;velidra.svg
   jira:projectSettingsPage:
     - key: velidra-project-settings
@@ -24,6 +32,8 @@ modules:
 resources:
   - key: panel
     path: src/frontend/panel.tsx
+  - key: queue
+    path: src/frontend/queue.tsx
   - key: settings
     path: src/frontend/settings.tsx
   - key: icons

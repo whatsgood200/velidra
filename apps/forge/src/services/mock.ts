@@ -3,12 +3,12 @@
 // apps/demo-invoices/test/fixtures.test.ts). Storage, duplicates and the
 // demo "fix deployed" switch behave as they will for real.
 
-import { kvs } from "@forge/kvs";
+import { kvs, WhereConditions } from "@forge/kvs";
 import fixtures from "../fixtures/samples.json";
 import { splitDuplicates } from "../lib/duplicates";
 import { proofLine } from "../lib/proof";
 import { draftReply } from "../lib/reply";
-import type { Exchange, RunView, TargetView, VerdictKind } from "../lib/types";
+import type { Exchange, QueueRow, RunView, TargetView, VerdictKind } from "../lib/types";
 import type { ReproduceInput, VelidraService } from "./service";
 
 interface FixtureVerdict {
@@ -36,6 +36,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 interface StoredRun extends RunView {
   projectKey: string;
+  issueKey?: string;
+  issueSummary?: string;
 }
 
 export class MockService implements VelidraService {
@@ -72,7 +74,7 @@ export class MockService implements VelidraService {
     const duplicates = await this.duplicates(input.projectKey, run.fingerprint, input.issueKey);
     const duplicateOf = run.verdict === "reproduced" ? (duplicates.earlier[0]?.key ?? null) : null;
     const withReply = { ...run, duplicates, proof: proofLine(run.exchanges, target), fixDeployed: target?.isDemo ? target.fixDeployed : null, draftReply: run.verdict ? draftReply(run.verdict, { vulnClass: run.vulnClass, summary: run.summary, duplicateOf }) || null : null };
-    await kvs.set(`run:${input.issueKey}`, { ...withReply, duplicates: { earlier: [], later: [] }, proof: null });
+    await kvs.set(`run:${input.issueKey}`, { ...withReply, issueKey: input.issueKey, issueSummary: input.summary, duplicates: { earlier: [], later: [] }, proof: null });
     return withReply;
   }
 
@@ -100,6 +102,23 @@ export class MockService implements VelidraService {
     if (!fp) return { earlier: [], later: [] };
     const list = ((await kvs.get(`fp:${projectKey}:${await hash(fp)}`)) as { key: string; summary: string }[] | undefined) ?? [];
     return splitDuplicates(issueKey, list);
+  }
+
+  async listRuns(projectKey: string): Promise<QueueRow[]> {
+    const rows: QueueRow[] = [];
+    let cursor: string | undefined;
+    do {
+      let q = kvs.query().where("key", WhereConditions.beginsWith(`run:${projectKey}-`)).limit(100);
+      if (cursor) q = q.cursor(cursor);
+      const page = await q.getMany<StoredRun>();
+      for (const { key, value } of page.results) {
+        const issueKey = key.slice(4);
+        const dup = await this.duplicates(projectKey, value.fingerprint, issueKey);
+        rows.push({ key: issueKey, summary: value.issueSummary ?? "", verdict: value.verdict, vulnClass: value.vulnClass, duplicateOf: value.verdict === "reproduced" ? (dup.earlier[0]?.key ?? null) : null, ranAt: value.ranAt });
+      }
+      cursor = page.nextCursor;
+    } while (cursor);
+    return rows;
   }
 
   async getTarget(projectKey: string): Promise<TargetView | null> {

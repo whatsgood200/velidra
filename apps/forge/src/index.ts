@@ -4,7 +4,7 @@
 import Resolver from "@forge/resolver";
 import api, { route } from "@forge/api";
 import { textToAdf, toAdf } from "./lib/adf";
-import { PANEL, SETTINGS, assertModule } from "./lib/guard";
+import { PANEL, QUEUE, SETTINGS, assertModule } from "./lib/guard";
 import { kvs } from "@forge/kvs";
 import { MockService, SAMPLES } from "./services/mock";
 import type { VelidraService } from "./services/service";
@@ -91,6 +91,19 @@ resolver.define("useDemoTarget", ({ context }) => wrap("useDemoTarget", () => se
 resolver.define("verifyTarget", ({ context }) => wrap("verifyTarget", () => settingsOnly(context) && service.verifyTarget(projectKey(context as Ctx))));
 resolver.define("setFixDeployed", ({ payload, context }) =>
   wrap("setFixDeployed", () => settingsOnly(context) && service.setFixDeployed(projectKey(context as Ctx), (payload as { fixed?: unknown })?.fixed === true)),
+);
+
+resolver.define("getQueue", ({ context }) =>
+  wrap("getQueue", async () => {
+    assertModule(context, [QUEUE]);
+    const pk = projectKey(context as Ctx);
+    const samples = ((await kvs.get(`samples:${pk}`)) as { key: string; summary: string }[] | undefined) ?? [];
+    // Runs saved before summaries were stored fall back to the sample's title.
+    const runs = (await service.listRuns(pk)).map((r) => ({ ...r, summary: r.summary || (samples.find((s) => s.key === r.key)?.summary ?? "") }));
+    const notRun = samples.filter((s) => !runs.some((r) => r.key === s.key)).map((s) => ({ key: s.key, summary: s.summary, verdict: null, vulnClass: null, duplicateOf: null, ranAt: null }));
+    const num = (k: string) => Number(k.slice(k.lastIndexOf("-") + 1));
+    return { rows: [...runs, ...notRun].sort((a, b) => num(a.key) - num(b.key)), mock: service.mock };
+  }),
 );
 
 resolver.define("getSamples", ({ context }) =>

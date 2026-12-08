@@ -101,7 +101,7 @@ function App() {
             </Inline>
             <Text>{run.summary}</Text>
             {run.proof && <Text weight="medium">{run.proof}</Text>}
-            {run.fixDeployed !== null && (
+            {typeof run.fixDeployed === "boolean" && (
               <Text size="small" color="color.text.subtlest">
                 {run.fixDeployed ? "Ran with Ledgerly's fix deployed." : "Ran with Ledgerly's bug present (fix not deployed)."}
               </Text>

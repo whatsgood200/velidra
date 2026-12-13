@@ -1,8 +1,25 @@
 # Velidra Forge app.
-# The agent connector (rovo:agentConnector + endpoint + remote) is added once the
-# A2A service is deployed on Cloudflare Workers; until then the panel, queue and
-# settings run on the mock adapter in src/services.
+# The agent connector registers Velidra as an assignable agent in Jira; Jira
+# talks A2A 1.0 to our service on Cloudflare Workers through the endpoint below.
 modules:
+  rovo:agentConnector:
+    - key: velidra-agent
+      name: Velidra
+      icon: resource:icons;velidra.svg
+      description: Replays a vulnerability report's request against your verified staging target with two test accounts and computes the verdict from the responses.
+      productContexts:
+        - jira
+      protocols:
+        agent2Agent:
+          version: "1.0"
+          jsonRpcTransport:
+            endpoint: velidra-a2a
+            streaming: true
+  endpoint:
+    - key: velidra-a2a
+      remote: velidra-service
+      route:
+        path: /a2a/json-rpc
   jira:issuePanel:
     - key: velidra-evidence-panel
       resource: panel
@@ -29,6 +46,16 @@ modules:
   function:
     - key: resolver
       handler: index.handler
+remotes:
+  - key: velidra-service
+    baseUrl: https://velidra-service.velidra.workers.dev
+    operations:
+      - compute
+    auth:
+      appUserToken:
+        enabled: true
+      appSystemToken:
+        enabled: true
 resources:
   - key: panel
     path: src/frontend/panel.tsx

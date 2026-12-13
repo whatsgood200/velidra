@@ -1,0 +1,74 @@
+// The agent itself. Spike version: proves Jira can assign a work item to
+// Velidra and receive a result. It reads the work item from the invocation
+// data part and answers with a completed task.
+
+import { Role, TaskState, type Message, type Part } from "@a2a-js/sdk";
+import { AgentEvent, type AgentExecutor } from "@a2a-js/sdk/server";
+
+export function agentMessage(taskId: string, contextId: string, text: string): Message {
+  return {
+    role: Role.ROLE_AGENT,
+    parts: [{ content: { $case: "text", value: text }, filename: "", mediaType: "text/markdown", metadata: {} }],
+    messageId: crypto.randomUUID(),
+    taskId,
+    contextId,
+    metadata: {},
+    extensions: [],
+    referenceTaskIds: [],
+  };
+}
+
+export interface WorkItem {
+  key?: string;
+  summary?: string;
+  description?: string;
+  invocationType?: string;
+}
+
+/** Pull the work item out of Jira's data part (shape per Atlassian's sample). */
+export function workItemFrom(parts: Part[]): WorkItem {
+  const rec = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+  const data = parts.map((p) => (p.content?.$case === "data" ? p.content.value : undefined)).find((v) => v !== undefined);
+  const ctx = rec(rec(data).invocationContext ?? data);
+  const item = rec(ctx.workItem ?? ctx.issue);
+  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+  return { key: str(item.key) ?? str(item.id), summary: str(item.summary), description: str(item.description), invocationType: str(ctx.invocationType ?? ctx.type) };
+}
+
+export function createExecutor(): AgentExecutor {
+  return {
+    async execute(rc, bus) {
+      const { taskId, contextId } = rc;
+      const item = workItemFrom(rc.userMessage.parts);
+      console.log(JSON.stringify({ event: "execute", taskId, tenant: rc.context.tenant, invocationType: item.invocationType, key: item.key, partKinds: rc.userMessage.parts.map((p) => p.content?.$case) }));
+      const now = () => new Date().toISOString();
+      bus.publish(
+        AgentEvent.task({
+          id: taskId,
+          contextId,
+          artifacts: [],
+          history: [],
+          metadata: {},
+          status: { state: TaskState.TASK_STATE_WORKING, message: agentMessage(taskId, contextId, `Reading ${item.key ?? "the work item"}.`), timestamp: now() },
+        }),
+      );
+      bus.publish(
+        AgentEvent.statusUpdate({
+          taskId,
+          contextId,
+          metadata: {},
+          status: {
+            state: TaskState.TASK_STATE_COMPLETED,
+            message: agentMessage(taskId, contextId, `Velidra received **${item.key ?? "a work item"}**${item.summary ? `: ${item.summary}` : ""}. Connection check passed.`),
+            timestamp: now(),
+          },
+        }),
+      );
+    },
+    async cancelTask(taskId, bus) {
+      bus.publish(
+        AgentEvent.statusUpdate({ taskId, contextId: "", metadata: {}, status: { state: TaskState.TASK_STATE_CANCELED, timestamp: new Date().toISOString(), message: undefined } }),
+      );
+    },
+  };
+}

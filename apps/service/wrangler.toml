@@ -1,0 +1,15 @@
+name = "velidra-service"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Public: the Forge app id the invocation token's audience must match.
+FORGE_APP_ID = "3f5aa591-c131-446e-a376-0c5fdc068fa5"
+
+[[kv_namespaces]]
+binding = "TASKS"
+id = "d62c90ed6e4f43c99ff38b822fabb837"
+
+[observability]
+enabled = true

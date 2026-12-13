@@ -62,3 +62,20 @@ Ledgerly is deliberately vulnerable and public. Its data is fictional; its job i
 | L2 | Void wrote to KV on every call with public tokens: spam exhausts the free plan's 1,000 writes a day and breaks the fix switch for everyone | Medium | Fix | Voids live in isolate memory only (capped at 10,000 entries); KV is written only by the keyed fix switch | Covered by L1 tests (only keyed writes reach KV); manual check after deploy |
 | L3 | Read spam can exhaust 100,000 KV reads a day | Low | Accept | Cloudflare's network-level DDoS protection applies; outage is the demo only, no cost (free plan has no overage billing); a judge can still see recorded evidence | n/a |
 | L4 | Reflected XSS on `/search` is real | n/a | Accept, by design | The app serves only fictional data on its own workers.dev host with no cookies or sessions to steal | n/a |
+
+## Velidra agent service (Cloudflare Worker `velidra-service`), connection-spike review: 13 Dec 2026
+This first deploy only proves Jira can assign a work item to Velidra: it acknowledges the item and completes. It makes no outbound requests yet. The replay runner gets its own review before it is wired in.
+
+| Entry point | Who can trigger it | Cost to us | What they could gain or break |
+|---|---|---|---|
+| `POST /a2a/json-rpc` | intended: Jira via Forge, with a Forge Invocation Token | 1 KV write per task state change, a few per assignment | read or forge another site's or user's tasks; burn KV writes |
+| `GET /healthz` | anyone | none | nothing |
+| everything else | anyone | none | 404 |
+
+| # | Finding | Severity | Decision | Fix, or why accepted | Attack test |
+|---|---|---|---|---|---|
+| S1 | Anyone on the internet can POST to the A2A endpoint | High | Fix | Every call needs a FIT: RS256 only, key id required, signature checked against Atlassian's JWKS, issuer `forge/invocation-token`, audience our app ARI, not expired, and carrying a site and installation. Rejected before the body is read | `apps/service/test/a2a.test.ts` "attacks": no token, garbage, alg none, foreign key, other app, wrong issuer, expired, no site |
+| S2 | A user could read another user's or another site's task by id | High | Fix | Task keys are `task:<cloudId>:<accountId>:<id>`, both taken from the verified token, never from the body | "another user on the same site cannot read my task", "another site cannot read my task" |
+| S3 | Huge bodies cost CPU and memory | Low | Fix | 256 KiB cap, checked on the header and the read body | "oversized body is refused" |
+| S4 | Strangers cannot write KV (S1), but a real site could assign many items and exhaust the 1,000 daily KV writes | Low | Accept for now | Cost is an outage of the free plan for the day, never a bill (free plan has no overage). A per-site daily cap goes in with the runner review | n/a |
+| S5 | Task state could hold the user's forwarded Jira token | n/a | Avoided by design | Forwarded tokens stay in request memory and are never written to KV or logs; logs record method, site id and work item key only | code review of `src/fit.ts`, `src/executor.ts` |

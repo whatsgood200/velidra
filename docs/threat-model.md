@@ -45,3 +45,20 @@ Changes: new `getSamples` resolver (read-only, settings page only, same module c
 
 ## Redeploy review: v1.2 (8 Dec 2026)
 Changes: new `jira:projectPage` module (triage queue) and `getQueue` resolver, read-only, callable only from the queue page (module check, test in `apps/forge/test/guard.test.ts`). It lists runs stored for the caller's project only (KVS prefix `run:<projectKey>-` from the platform context). Jira shows project pages to users who can browse the project, who can already open each work item and its panel. Panel gains the decision checklist (display only). No new scopes or egress. No new findings.
+
+## Ledgerly demo app (Cloudflare Worker), first deploy review: 13 Dec 2026
+Ledgerly is deliberately vulnerable and public. Its data is fictional; its job is to be attacked by Velidra and by judges. What must not happen is a stranger breaking or changing someone else's demo, or making the demo fail for everyone.
+
+| Entry point | Who can trigger it | Cost to us | What they could gain or break |
+|---|---|---|---|
+| `GET /t/<tenant>/api/*`, `/search`, `/logout` | anyone (tokens are public in the samples) | 1 KV read for the fix state per invoice request | read fictional data; that is the point |
+| `POST /t/<tenant>/api/invoices/:id/void` | anyone with a demo token | none after fix 2 | mark a fictional invoice void |
+| `POST /t/<tenant>/_demo/fix` | intended: Velidra only | 1 KV write | flip another tenant's demo between bug and fix |
+| `/.well-known/velidra-<token>.txt` | anyone | none | learn the public verification token (harmless) |
+
+| # | Finding | Severity | Decision | Fix, or why accepted | Attack test |
+|---|---|---|---|---|---|
+| L1 | Fix switch was unauthenticated: anyone knowing a tenant id could flip a judge's demo | Medium | Fix | Requires `x-ledgerly-demo-key = HMAC-SHA256(FIX_KEY_SECRET, tenant)`; only the Velidra service holds the secret; constant-time compare; disabled when the secret is missing | `apps/demo-invoices/test/app.test.ts` "a stranger cannot flip a tenant's fix switch", "fix switch is off entirely when no secret is configured" |
+| L2 | Void wrote to KV on every call with public tokens: spam exhausts the free plan's 1,000 writes a day and breaks the fix switch for everyone | Medium | Fix | Voids live in isolate memory only (capped at 10,000 entries); KV is written only by the keyed fix switch | Covered by L1 tests (only keyed writes reach KV); manual check after deploy |
+| L3 | Read spam can exhaust 100,000 KV reads a day | Low | Accept | Cloudflare's network-level DDoS protection applies; outage is the demo only, no cost (free plan has no overage billing); a judge can still see recorded evidence | n/a |
+| L4 | Reflected XSS on `/search` is real | n/a | Accept, by design | The app serves only fictional data on its own workers.dev host with no cookies or sessions to steal | n/a |

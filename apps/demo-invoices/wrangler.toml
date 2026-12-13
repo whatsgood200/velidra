@@ -2,7 +2,10 @@ name = "ledgerly-demo"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
-# Created with: npx wrangler kv namespace create DEMO_STATE  (id filled in at deploy time)
+[vars]
+# Public ownership token served at /.well-known/velidra-<token>.txt (not a secret).
+VERIFY_TOKEN = "ledgerlydemo"
+
 [[kv_namespaces]]
 binding = "DEMO_STATE"
-id = "REPLACE_AT_DEPLOY"
+id = "2f2306fe161d42eab1f1ebad9ba28b5e"

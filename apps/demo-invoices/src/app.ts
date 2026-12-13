@@ -53,7 +53,21 @@ const TENANT = /^[a-z0-9]{8,40}$/;
 
 type Env = { Variables: { user: DemoUser | null; tenant: string } };
 
-export function createApp(store: DemoStore, opts: { verifyToken?: string } = {}) {
+/** The key Velidra sends to flip a tenant's fix switch: HMAC-SHA256(secret, tenant), hex. */
+export async function fixKey(secret: string, tenant: string): Promise<string> {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(tenant)));
+  return [...sig].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function sameString(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export function createApp(store: DemoStore, opts: { verifyToken?: string; fixKeySecret?: string } = {}) {
   const app = new Hono<Env>();
 
   app.get("/health", (c) => c.json({ data: { ok: true }, error: null }));
@@ -144,6 +158,10 @@ export function createApp(store: DemoStore, opts: { verifyToken?: string } = {})
   });
 
   t.post("/_demo/fix", async (c) => {
+    // Only Velidra (which holds the secret) can flip a tenant's fix switch.
+    if (!opts.fixKeySecret) return c.json({ data: null, error: "fix switch disabled" }, 403);
+    const given = c.req.header("x-ledgerly-demo-key") ?? "";
+    if (!sameString(given, await fixKey(opts.fixKeySecret, c.get("tenant")))) return c.json({ data: null, error: "forbidden" }, 403);
     const body = (await c.req.json().catch(() => null)) as { fixed?: unknown } | null;
     if (!body || typeof body.fixed !== "boolean") return c.json({ data: null, error: "send {\"fixed\": true|false}" }, 400);
     await store.setFixed(c.get("tenant"), body.fixed);

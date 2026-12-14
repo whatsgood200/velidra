@@ -44,7 +44,8 @@ export const send = (method = "SendMessage", key = "SEC-1") => ({
     message: {
       messageId: crypto.randomUUID(),
       role: "ROLE_USER",
-      parts: [{ text: "Investigate this report." }, { data: { invocationContext: { workItem: { key, summary: "IDOR on invoices" } } } }],
+      parts: [{ text: "Investigate this report." }, { data: { userAccountId: "user-a", agentAccountId: "agent-1", issue: { id: "66400", fields: { key, summary: "IDOR on invoices", description: "GET /t/x/api/invoices/1042" } }, invocationType: "ISSUE_MANUAL_TRIGGER" } },
+        { data: { browsingContext: { url: "https://example.atlassian.net/browse/SEC-1", product: "jira" } } }],
     },
   },
 });

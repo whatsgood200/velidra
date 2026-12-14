@@ -19,20 +19,35 @@ export function agentMessage(taskId: string, contextId: string, text: string): M
 }
 
 export interface WorkItem {
+  id?: string;
   key?: string;
   summary?: string;
   description?: string;
   invocationType?: string;
+  invokerAccountId?: string;
 }
 
-/** Pull the work item out of Jira's data part (shape per Atlassian's sample). */
+/**
+ * Pull the work item out of Jira's data part. Shape logged from a live Jira
+ * call on 14 Dec 2026 (field names only):
+ * { userAccountId, agentAccountId, issue: { id, fields: { key, summary, description } }, invocationType }
+ * plus a second data part { browsingContext: { url, product } }.
+ */
 export function workItemFrom(parts: Part[]): WorkItem {
   const rec = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
-  const data = parts.map((p) => (p.content?.$case === "data" ? p.content.value : undefined)).find((v) => v !== undefined);
-  const ctx = rec(rec(data).invocationContext ?? data);
-  const item = rec(ctx.workItem ?? ctx.issue);
-  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
-  return { key: str(item.key) ?? str(item.id), summary: str(item.summary), description: str(item.description), invocationType: str(ctx.invocationType ?? ctx.type) };
+  const str = (v: unknown) => (typeof v === "string" && v.length > 0 ? v : undefined);
+  const datas = parts.map((p) => (p.content?.$case === "data" ? rec(p.content.value) : null)).filter((v): v is Record<string, unknown> => v !== null);
+  const ctx = datas.find((d) => "issue" in d || "invocationType" in d) ?? {};
+  const issue = rec(ctx.issue);
+  const fields = rec(issue.fields);
+  return {
+    id: str(issue.id),
+    key: str(fields.key),
+    summary: str(fields.summary),
+    description: str(fields.description),
+    invocationType: str(ctx.invocationType),
+    invokerAccountId: str(ctx.userAccountId),
+  };
 }
 
 /** Field names only (no values), to learn Jira's payload shape without logging report text. */

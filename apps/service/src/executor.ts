@@ -82,13 +82,14 @@ export function resultMessage(key: string, r: TriageResult): string {
 
 interface Invocation {
   cloudId: string;
-  fit: { app?: { apiBaseUrl?: string } };
+  fit: { sub?: string; principal?: string; app?: { apiBaseUrl?: string } };
   userToken?: string;
+  systemToken?: string;
 }
 
 function jiraUrl(inv: Invocation, path: string): URL | null {
   const base = inv.fit.app?.apiBaseUrl;
-  if (!base || !inv.userToken) return null;
+  if (!base) return null;
   const url = new URL(`${base.replace(/\/$/, "")}${path}`);
   // The token only ever goes to Atlassian's API.
   if (url.protocol !== "https:" || !/(^|\.)atlassian\.(com|net)$|(^|\.)atlassian-dev\.net$/.test(url.hostname)) return null;
@@ -98,7 +99,7 @@ function jiraUrl(inv: Invocation, path: string): URL | null {
 /** Read the description as the invoking user, so Velidra only sees what they can see. */
 async function readIssue(inv: Invocation, key: string, fetchImpl: typeof fetch): Promise<{ summary: string; text: string } | null> {
   const url = jiraUrl(inv, `/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary,description`);
-  if (!url) return null;
+  if (!url || !inv.userToken) return null;
   const res = await fetchImpl(url.toString(), { headers: { authorization: `Bearer ${inv.userToken}`, accept: "application/json" } });
   if (!res.ok) {
     console.log(JSON.stringify({ event: "issue_read_failed", status: res.status }));
@@ -108,14 +109,49 @@ async function readIssue(inv: Invocation, key: string, fetchImpl: typeof fetch):
   return { summary: j.fields?.summary ?? "", text: adfToText(j.fields?.description) };
 }
 
-/** Approving a data-changing replay needs edit rights on the work item, as in the panel. */
+/**
+ * Approving a data-changing replay needs edit rights on the work item, as in the panel.
+ * First as the user (mypermissions); if that call is unavailable, the app asks Jira
+ * whether that same account has EDIT_ISSUES (permissions/check). Either way Jira decides.
+ */
 async function canEdit(inv: Invocation, key: string, fetchImpl: typeof fetch): Promise<boolean> {
-  const url = jiraUrl(inv, `/rest/api/3/mypermissions?issueKey=${encodeURIComponent(key)}&permissions=EDIT_ISSUES`);
-  if (!url) return false;
-  const res = await fetchImpl(url.toString(), { headers: { authorization: `Bearer ${inv.userToken}`, accept: "application/json" } });
+  const json = { accept: "application/json", "content-type": "application/json" };
+  const asUser = jiraUrl(inv, `/rest/api/3/mypermissions?issueKey=${encodeURIComponent(key)}&permissions=EDIT_ISSUES`);
+  if (asUser && inv.userToken) {
+    const res = await fetchImpl(asUser.toString(), { headers: { ...json, authorization: `Bearer ${inv.userToken}` } });
+    console.log(JSON.stringify({ event: "perm_check", via: "user", status: res.status }));
+    if (res.ok) {
+      const j = (await res.json()) as { permissions?: { EDIT_ISSUES?: { havePermission?: boolean } } };
+      return j.permissions?.EDIT_ISSUES?.havePermission === true;
+    }
+  } else console.log(JSON.stringify({ event: "perm_check", via: "user", status: "no_token" }));
+
+  const accountId = inv.fit.principal ?? inv.fit.sub;
+  const asApp = jiraUrl(inv, "/rest/api/3/permissions/check");
+  const issueId = await issueIdOf(inv, key, fetchImpl);
+  if (!asApp || !inv.systemToken || !accountId || issueId === null) {
+    console.log(JSON.stringify({ event: "perm_check", via: "app", status: "unavailable" }));
+    return false;
+  }
+  const res = await fetchImpl(asApp.toString(), {
+    method: "POST",
+    headers: { ...json, authorization: `Bearer ${inv.systemToken}` },
+    body: JSON.stringify({ accountId, projectPermissions: [{ issues: [issueId], permissions: ["EDIT_ISSUES"] }] }),
+  });
+  console.log(JSON.stringify({ event: "perm_check", via: "app", status: res.status }));
   if (!res.ok) return false;
-  const j = (await res.json()) as { permissions?: { EDIT_ISSUES?: { havePermission?: boolean } } };
-  return j.permissions?.EDIT_ISSUES?.havePermission === true;
+  const j = (await res.json()) as { projectPermissions?: { permission: string; issues?: number[] }[] };
+  const edit = j.projectPermissions?.find((p) => p.permission === "EDIT_ISSUES");
+  return (edit?.issues ?? []).includes(issueId);
+}
+
+async function issueIdOf(inv: Invocation, key: string, fetchImpl: typeof fetch): Promise<number | null> {
+  const url = jiraUrl(inv, `/rest/api/3/issue/${encodeURIComponent(key)}?fields=none`);
+  if (!url || !inv.systemToken) return null;
+  const res = await fetchImpl(url.toString(), { headers: { accept: "application/json", authorization: `Bearer ${inv.systemToken}` } });
+  if (!res.ok) return null;
+  const id = Number(((await res.json()) as { id?: string }).id);
+  return Number.isFinite(id) ? id : null;
 }
 
 function userText(parts: Part[]): string {

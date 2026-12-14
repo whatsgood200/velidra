@@ -13,6 +13,7 @@ export interface ForgeInvocation {
   cloudId: string;
   installationId: string;
   userToken?: string;
+  systemToken?: string;
 }
 
 export class FitError extends Error {}
@@ -52,5 +53,5 @@ export async function verifyForgeRequest(
   const installationId = String(payload.app?.installationId ?? "");
   const cloudId = cloudIdOf(payload.context?.cloudId);
   if (!installationId || !cloudId) throw new FitError("token lacks installation or site");
-  return { fit: payload, cloudId, installationId, userToken: headers.get("x-forge-oauth-user") ?? undefined };
+  return { fit: payload, cloudId, installationId, userToken: headers.get("x-forge-oauth-user") ?? undefined, systemToken: headers.get("x-forge-oauth-system") ?? undefined };
 }

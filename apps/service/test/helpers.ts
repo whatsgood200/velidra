@@ -34,15 +34,24 @@ export async function fixture() {
   /** Issues the fake Jira API serves to the agent, by key. */
   const jiraIssues = new Map<string, { summary: string; description: unknown }>();
   const calls: string[] = [];
-  const perms = { canEdit: true };
+  const perms = { canEdit: true, userPathFails: false };
   const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const req = new Request(input, init);
     const url = new URL(req.url);
     calls.push(`${req.method} ${url.host}${url.pathname}`);
     if (url.host === DEMO_HOST) return ledgerly.fetch(req);
     if (url.host === "api.atlassian.com") {
-      if (req.headers.get("authorization") !== "Bearer user-token") return new Response("{}", { status: 401 });
-      if (url.pathname.endsWith("/mypermissions")) return Response.json({ permissions: { EDIT_ISSUES: { havePermission: perms.canEdit } } });
+      const auth = req.headers.get("authorization");
+      if (url.pathname.endsWith("/permissions/check")) {
+        if (auth !== "Bearer system-token") return new Response("{}", { status: 401 });
+        return Response.json({ projectPermissions: [{ permission: "EDIT_ISSUES", issues: perms.canEdit ? [66407] : [] }] });
+      }
+      if (auth === "Bearer system-token" && url.searchParams.get("fields") === "none") return Response.json({ id: "66407" });
+      if (auth !== "Bearer user-token") return new Response("{}", { status: 401 });
+      if (url.pathname.endsWith("/mypermissions")) {
+        if (perms.userPathFails) return new Response("{}", { status: 403 });
+        return Response.json({ permissions: { EDIT_ISSUES: { havePermission: perms.canEdit } } });
+      }
       const key = decodeURIComponent(url.pathname.split("/").pop()!);
       const issue = jiraIssues.get(key);
       return issue ? Response.json({ key, fields: issue }) : new Response("{}", { status: 404 });

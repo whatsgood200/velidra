@@ -9,7 +9,7 @@ async function paused() {
   await f.forge("/target/verify", { projectKey: "SEC" });
   f.jiraIssues.set("SEC-7", await sampleAdf("07-void-idor"));
   const t = await f.token();
-  const user = { "x-forge-oauth-user": "user-token" };
+  const user = { "x-forge-oauth-user": "user-token", "x-forge-oauth-system": "system-token" };
   const first = (await (await f.rpc(send("SendMessage", "SEC-7"), t, user)).json()) as { result: { task: Task } };
   const reply = async (text: string) => {
     const body = { jsonrpc: "2.0", id: "r2", method: "SendMessage", params: { message: { messageId: crypto.randomUUID(), role: "ROLE_USER", taskId: first.result.task.id, contextId: first.result.task.contextId, parts: [{ text }] } } };
@@ -24,6 +24,7 @@ describe("approval pause in the agent conversation", () => {
     const { first, voids } = await paused();
     expect(first.status.state).toBe("TASK_STATE_INPUT_REQUIRED");
     expect(JSON.stringify(first.status.message)).toContain("Needs approval");
+    expect(JSON.stringify(first.status.message)).not.toContain("{{");
     expect(voids()).toBe(0);
   });
 
@@ -44,6 +45,23 @@ describe("approval pause in the agent conversation", () => {
 
   it("attack: someone without edit rights cannot approve", async () => {
     const { f, reply, voids } = await paused();
+    f.perms.canEdit = false;
+    const done = await reply("approve");
+    expect(JSON.stringify(done.status.message)).toContain("Only people who can edit");
+    expect(voids()).toBe(0);
+  });
+
+  it("when the user-token check is unavailable, Jira's permission check for that account decides", async () => {
+    const { f, reply, voids } = await paused();
+    f.perms.userPathFails = true;
+    const done = await reply("approve");
+    expect(JSON.stringify(done.status.message)).toContain("Reproduced");
+    expect(voids()).toBe(2);
+  });
+
+  it("attack: fallback path still refuses someone without edit rights", async () => {
+    const { f, reply, voids } = await paused();
+    f.perms.userPathFails = true;
     f.perms.canEdit = false;
     const done = await reply("approve");
     expect(JSON.stringify(done.status.message)).toContain("Only people who can edit");

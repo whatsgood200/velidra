@@ -25,7 +25,7 @@ export async function reproduce(plan: ReproPlan, target: Target, opts: RunOption
   if (!SAFE_METHODS.includes(plan.exploit.method) && !opts.approved) {
     return {
       kind: "awaiting_approval",
-      summary: `This replay sends ${plan.exploit.method} ${plan.exploit.path}, which can change data on ${target.verifiedHost}. Approve it to continue.`,
+      summary: `This replay sends ${plan.exploit.method} ${displayPath(plan.exploit.path, target)}, which can change data on ${target.verifiedHost}. Approve it to continue.`,
       exchanges,
     };
   }
@@ -125,6 +125,11 @@ export function evaluate(a: Assertion, ex: RecordedExchange, target: Target): bo
 }
 
 class MissingValueError extends Error {}
+
+/** The path as it will be sent, for messages; unknown placeholders stay visible. */
+export function displayPath(path: string, target: Target): string {
+  return path.replace(/\{\{(A|B)\.([A-Za-z0-9_-]+)\}\}/g, (m, role: "A" | "B", key: string) => target.accounts[role]?.values[key] ?? m);
+}
 
 export function buildRequest(t: RequestTemplate, target: Target): Request {
   const fill = (s: string) =>

@@ -106,3 +106,5 @@ The service now replays reports. New actors and entry points:
 | R9 | Report text in logs | Low | Fix | Logs hold method, site id, work item key, verdict-free event names and error messages capped at 200 characters | code review |
 | R10 | Credentials in stored evidence | Medium | Fix | Authorization, cookie and API-key headers are redacted before a run is stored (core runner, unchanged) | core runner tests |
 | R11 | Demo tenants share one host, so a report can name another site's tenant path | Low | Accept | The data is fictional; the fix switch and verification are keyed per site, so a stranger can read demo invoices (by design) but cannot change another site's demo state; voids live in memory only | n/a |
+
+Redeploy, 14 Dec 2026: added the `global_fetch_strictly_public` compatibility flag so the service's outbound requests to the Ledgerly Worker go over the public internet (without it, a same-account workers.dev fetch returned 404). No new entry point. This tightens egress: every outbound fetch now resolves the way any outside client would, so no request can reach a Worker by an internal path. Tests unchanged.

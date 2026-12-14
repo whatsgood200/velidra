@@ -3,6 +3,7 @@
 // apps/demo-invoices/test/fixtures.test.ts). Storage, duplicates and the
 // demo "fix deployed" switch behave as they will for real.
 
+import { isStaleRun } from "../lib/stale";
 import { kvs, WhereConditions } from "@forge/kvs";
 import fixtures from "../fixtures/samples.json";
 import { splitDuplicates } from "../lib/duplicates";
@@ -45,7 +46,7 @@ export class MockService implements VelidraService {
 
   async getRun(issueKey: string): Promise<RunView> {
     const run = (await kvs.get(`run:${issueKey}`)) as StoredRun | undefined;
-    if (!run) return emptyRun(true);
+    if (!run || isStaleRun(run.exchanges)) return emptyRun(true);
     return { ...run, duplicates: await this.duplicates(run.projectKey, run.fingerprint, issueKey), proof: proofLine(run.exchanges, await this.getTarget(run.projectKey)) };
   }
 

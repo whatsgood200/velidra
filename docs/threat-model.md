@@ -79,3 +79,7 @@ This first deploy only proves Jira can assign a work item to Velidra: it acknowl
 | S3 | Huge bodies cost CPU and memory | Low | Fix | 256 KiB cap, checked on the header and the read body | "oversized body is refused" |
 | S4 | Strangers cannot write KV (S1), but a real site could assign many items and exhaust the 1,000 daily KV writes | Low | Accept for now | Cost is an outage of the free plan for the day, never a bill (free plan has no overage). A per-site daily cap goes in with the runner review | n/a |
 | S5 | Task state could hold the user's forwarded Jira token | n/a | Avoided by design | Forwarded tokens stay in request memory and are never written to KV or logs; logs record method, site id and work item key only | code review of `src/fit.ts`, `src/executor.ts` |
+
+### Redeploy review, 14 Dec 2026 (service logging, panel stale-run fix)
+- Service now logs the field names of Jira's data parts, never their values, so report text, descriptions and tokens stay out of Cloudflare logs. No new entry point. No new findings.
+- Panel treats runs saved without account roles as not run. Read-only change to how stored runs are shown. No new findings.

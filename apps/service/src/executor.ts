@@ -35,12 +35,21 @@ export function workItemFrom(parts: Part[]): WorkItem {
   return { key: str(item.key) ?? str(item.id), summary: str(item.summary), description: str(item.description), invocationType: str(ctx.invocationType ?? ctx.type) };
 }
 
+/** Field names only (no values), to learn Jira's payload shape without logging report text. */
+export function shapeOf(v: unknown, depth = 0): unknown {
+  if (depth > 4) return "…";
+  if (Array.isArray(v)) return v.length ? [shapeOf(v[0], depth + 1)] : [];
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shapeOf(x, depth + 1)]));
+  return typeof v;
+}
+
 export function createExecutor(): AgentExecutor {
   return {
     async execute(rc, bus) {
       const { taskId, contextId } = rc;
       const item = workItemFrom(rc.userMessage.parts);
       console.log(JSON.stringify({ event: "execute", taskId, tenant: rc.context.tenant, invocationType: item.invocationType, key: item.key, partKinds: rc.userMessage.parts.map((p) => p.content?.$case) }));
+      console.log(JSON.stringify({ event: "payload_shape", data: rc.userMessage.parts.filter((p) => p.content?.$case === "data").map((p) => shapeOf(p.content?.$case === "data" ? p.content.value : null)) }));
       const now = () => new Date().toISOString();
       bus.publish(
         AgentEvent.task({

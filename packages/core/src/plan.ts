@@ -13,12 +13,41 @@ export const CANARY_HOST = "velidra-canary.invalid";
 export type PlanResult = { ok: true; plan: ReproPlan } | { ok: false; reason: "needs_input"; question: string };
 
 /** Keyword hints for the vulnerability class. A model may refine this; the verdict never depends on it. */
+// Classes Velidra cannot settle by replaying HTTP requests, most specific first.
+// Each needs a person (or a browser, debugger or out-of-band listener).
+const UNSUPPORTED: [RegExp, string][] = [
+  [/use[- ]after[- ]free|\buaf\b/, "memory-safety bug (use-after-free)"],
+  [/double[- ]free/, "memory-safety bug (double free)"],
+  [/format[- ]string/, "memory-safety bug (format string)"],
+  [/buffer over(flow|-?read|run)|(heap|stack)[- ](based )?(buffer )?over(flow|-?read)|out[- ]of[- ]bounds (read|write)|\boob (read|write)\b/, "memory-safety bug (buffer overflow)"],
+  [/integer (overflow|underflow|wrap)/, "memory-safety bug (integer overflow)"],
+  [/null[- ]pointer|dereference|memory leak|\bstrcpy\b/, "native code defect"],
+  [/\bssrf\b|server[- ]side request forgery/, "server-side request forgery"],
+  [/remote code execution|\brce\b|command injection/, "remote code execution"],
+  [/sql injection|\bsqli\b/, "SQL injection"],
+  [/stored xss|dom[- ]based xss/, "stored or DOM cross-site scripting"],
+  [/deserializ/, "insecure deserialization"],
+  [/race condition|toctou/, "race condition"],
+  [/request smuggling/, "HTTP request smuggling"],
+  [/denial of service|\bdos\b|resource exhaustion|space exhaustion/, "denial of service"],
+  [/timing attack|side[- ]channel/, "timing or side-channel attack"],
+  [/path traversal|directory traversal|local file (disclosure|inclusion|read)|\blfi\b/, "path traversal or local file access"],
+  [/(broken|risky|weak) (cryptographic|crypto|cipher|hash)|cwe-327/, "weak cryptography"],
+  [/hard[- ]?coded (private )?(keys?|credentials?|secrets?|passwords?)|exposed? (private )?keys?/, "secret exposure in source"],
+];
+const SUPPORTED_NAMED = /\b(idor|insecure direct object|open redirect|reflected xss)\b|missing ownership check/;
+
+/** The unsupported class a report claims, or null. A supported class named explicitly wins. */
+export function unsupportedClass(text: string): string | null {
+  const t = text.toLowerCase();
+  if (SUPPORTED_NAMED.test(t)) return null;
+  for (const [re, label] of UNSUPPORTED) if (re.test(t)) return label;
+  return null;
+}
+
 export function classify(text: string): VulnClass | "unsupported" | null {
   const t = text.toLowerCase();
-  if (/\b(ssrf|server[- ]side request forgery|remote code execution|\brce\b|stored xss|dom[- ]based xss|sql injection|sqli|deserializ|race condition)\b/.test(t)) {
-    // Supported classes win if they are named explicitly as the finding.
-    if (!/\b(idor|insecure direct object|open redirect|reflected xss)\b/.test(t)) return "unsupported";
-  }
+  if (unsupportedClass(t)) return "unsupported";
   if (/\bopen redirect\b|unvalidated redirect/.test(t)) return "open_redirect";
   if (/\bidor\b|\bbola\b|insecure direct object|broken (object level )?(access control|authorization)|another user'?s|other users'?|(no|missing|without( an?)?) ownership check|(does not|doesn't) check who owns|belongs? to (another|someone else|other)/.test(t)) return "idor";
   if (/\b(reflected )?xss\b|cross[- ]site scripting/.test(t)) return "reflected_xss";

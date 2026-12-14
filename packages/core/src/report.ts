@@ -3,7 +3,7 @@
 
 import { fingerprint } from "./fingerprint";
 import { extractRequests } from "./parse-request";
-import { buildPlan, classify } from "./plan";
+import { buildPlan, classify, unsupportedClass } from "./plan";
 import type { ParsedRequest, ReproPlan, Target, VulnClass } from "./types";
 
 export type ReportPlanOutcome =
@@ -17,7 +17,7 @@ export function planFromReport(text: string, target: Target, nonce: string): Rep
   if (cls === "unsupported") {
     return {
       kind: "not_auto_reproducible",
-      reason: "This class of bug (for example SSRF, stored XSS, SQL injection or RCE) needs out-of-band or browser checks that Velidra does not run. A person should review it.",
+      reason: `This report claims a ${unsupportedClass(text) ?? "class of bug"}, which cannot be settled by replaying web requests. A person should review it.`,
     };
   }
   const requests = extractRequests(text);

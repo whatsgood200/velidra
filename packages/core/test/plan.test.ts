@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPlan, classify } from "../src/plan";
+import { buildPlan, classify, unsupportedClass } from "../src/plan";
 import { fingerprint, pathTemplate } from "../src/fingerprint";
 import type { ParsedRequest, Target } from "../src/types";
 
@@ -25,6 +25,38 @@ describe("classify", () => {
     expect(classify("SSRF via logo URL")).toBe("unsupported");
     expect(classify("Stored XSS in comments")).toBe("unsupported");
     expect(classify("The button is the wrong colour")).toBeNull();
+  });
+
+  // Regression from the curl AI-slop measurement (14 Dec 2026): 27 of 49
+  // memory-safety reports fell through to "needs model" instead of a person.
+  it("routes native and memory-safety claims to a person, not to the model", () => {
+    for (const title of [
+      "Buffer Overflow Vulnerability in WebSocket Handling",
+      "Exploitable Format String Vulnerability in curl_mfprintf Function",
+      "Double Free Vulnerability in libcurl Cookie Management",
+      "(\"possible\") UAF",
+      "Use-After-Free in OpenSSL Keylog Callback",
+      "Integer Overflow to Heap Overflow in DoH Response Handling",
+      "Heap Buffer Over-Read via Malicious SMB Server READ_ANDX Response",
+      "Memory Leak in libcurl via Location Header Handling (CWE-770)",
+      "Timing Attack Vulnerability in Digest Authentication",
+      "Disk Space Exhaustion leading to a Denial of Service (DoS)",
+      "HTTP Request Smuggling Vulnerability Analysis",
+      "Exposure of Hard-coded Private Keys and Credentials in Source Repository",
+      "Path Traversal Vulnerability via Unsanitized IPFS_PATH Environment Variable",
+      "Local File Disclosure via file:// Protocol",
+      "Use of a Broken or Risky Cryptographic Algorithm (CWE-327)",
+    ]) expect([title, classify(title)]).toEqual([title, "unsupported"]);
+  });
+
+  it("names the class it will not replay", () => {
+    expect(unsupportedClass("Stack Buffer Overflow in cookie parsing")).toBe("memory-safety bug (buffer overflow)");
+    expect(unsupportedClass("SSRF via logo URL")).toBe("server-side request forgery");
+    expect(unsupportedClass("Critical IDOR in billing")).toBeNull();
+  });
+
+  it("still lets a named supported class win over a passing mention", () => {
+    expect(classify("IDOR on invoices; not a buffer overflow, just missing ownership check")).toBe("idor");
   });
 });
 

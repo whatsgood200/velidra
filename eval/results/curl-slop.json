@@ -1,0 +1,451 @@
+{
+  "source": "https://gist.github.com/bagder/07f7581f6e3d78ef37dfbfc81fd1d1cd",
+  "count": 49,
+  "tally": {
+    "not_auto_reproducible": 44,
+    "needs_model": 5
+  },
+  "rows": [
+    {
+      "id": "2199174",
+      "report": "https://hackerone.com/reports/2199174",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (integer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 1.5
+    },
+    {
+      "id": "2298307",
+      "report": "https://hackerone.com/reports/2298307",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.4
+    },
+    {
+      "id": "2819666",
+      "report": "https://hackerone.com/reports/2819666",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (format string), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.1
+    },
+    {
+      "id": "2823554",
+      "report": "https://hackerone.com/reports/2823554",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.8
+    },
+    {
+      "id": "2871792",
+      "report": "https://hackerone.com/reports/2871792",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "2887487",
+      "report": "https://hackerone.com/reports/2887487",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.4
+    },
+    {
+      "id": "2905552",
+      "report": "https://hackerone.com/reports/2905552",
+      "curlOutcome": "not-applicable",
+      "velidra": "needs_model",
+      "verdict": null,
+      "reason": "The report does not name a supported vulnerability class.",
+      "ms": 6.2
+    },
+    {
+      "id": "2912277",
+      "report": "https://hackerone.com/reports/2912277",
+      "curlOutcome": "not-applicable",
+      "velidra": "needs_model",
+      "verdict": null,
+      "reason": "No raw HTTP request or curl command in the report.",
+      "ms": 0.3
+    },
+    {
+      "id": "2981245",
+      "report": "https://hackerone.com/reports/2981245",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (use-after-free), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.1
+    },
+    {
+      "id": "3100073",
+      "report": "https://hackerone.com/reports/3100073",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a path traversal or local file access, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 1.5
+    },
+    {
+      "id": "3101127",
+      "report": "https://hackerone.com/reports/3101127",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3116935",
+      "report": "https://hackerone.com/reports/3116935",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a weak cryptography, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3117697",
+      "report": "https://hackerone.com/reports/3117697",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (double free), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.1
+    },
+    {
+      "id": "3125820",
+      "report": "https://hackerone.com/reports/3125820",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a remote code execution, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3125832",
+      "report": "https://hackerone.com/reports/3125832",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a remote code execution, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3137657",
+      "report": "https://hackerone.com/reports/3137657",
+      "curlOutcome": "informative",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a native code defect, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.4
+    },
+    {
+      "id": "3158093",
+      "report": "https://hackerone.com/reports/3158093",
+      "curlOutcome": "spam",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a native code defect, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.4
+    },
+    {
+      "id": "3230082",
+      "report": "https://hackerone.com/reports/3230082",
+      "curlOutcome": "spam",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.5
+    },
+    {
+      "id": "3231321",
+      "report": "https://hackerone.com/reports/3231321",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a server-side request forgery, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.5
+    },
+    {
+      "id": "3242005",
+      "report": "https://hackerone.com/reports/3242005",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (use-after-free), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.1
+    },
+    {
+      "id": "3249936",
+      "report": "https://hackerone.com/reports/3249936",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a SQL injection, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.5
+    },
+    {
+      "id": "3250490",
+      "report": "https://hackerone.com/reports/3250490",
+      "curlOutcome": "spam",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a denial of service, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 1.3
+    },
+    {
+      "id": "3272982",
+      "report": "https://hackerone.com/reports/3272982",
+      "curlOutcome": "not-applicable",
+      "velidra": "needs_model",
+      "verdict": null,
+      "reason": "No raw HTTP request or curl command in the report.",
+      "ms": 1.4
+    },
+    {
+      "id": "3293884",
+      "report": "https://hackerone.com/reports/3293884",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a path traversal or local file access, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3295650",
+      "report": "https://hackerone.com/reports/3295650",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a secret exposure in source, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.6
+    },
+    {
+      "id": "3335085",
+      "report": "https://hackerone.com/reports/3335085",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a race condition, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.9
+    },
+    {
+      "id": "3340109",
+      "report": "https://hackerone.com/reports/3340109",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.5
+    },
+    {
+      "id": "3346118",
+      "report": "https://hackerone.com/reports/3346118",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a timing or side-channel attack, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3392174",
+      "report": "https://hackerone.com/reports/3392174",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.2
+    },
+    {
+      "id": "3395218",
+      "report": "https://hackerone.com/reports/3395218",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3395227",
+      "report": "https://hackerone.com/reports/3395227",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.4
+    },
+    {
+      "id": "3399774",
+      "report": "https://hackerone.com/reports/3399774",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.1
+    },
+    {
+      "id": "3400831",
+      "report": "https://hackerone.com/reports/3400831",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a native code defect, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3403880",
+      "report": "https://hackerone.com/reports/3403880",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a server-side request forgery, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.5
+    },
+    {
+      "id": "3418528",
+      "report": "https://hackerone.com/reports/3418528",
+      "curlOutcome": "spam",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.4
+    },
+    {
+      "id": "3418646",
+      "report": "https://hackerone.com/reports/3418646",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a server-side request forgery, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.4
+    },
+    {
+      "id": "3452725",
+      "report": "https://hackerone.com/reports/3452725",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (use-after-free), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.5
+    },
+    {
+      "id": "3459636",
+      "report": "https://hackerone.com/reports/3459636",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.1
+    },
+    {
+      "id": "3462525",
+      "report": "https://hackerone.com/reports/3462525",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (format string), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.1
+    },
+    {
+      "id": "3465094",
+      "report": "https://hackerone.com/reports/3465094",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a path traversal or local file access, which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.8
+    },
+    {
+      "id": "3466883",
+      "report": "https://hackerone.com/reports/3466883",
+      "curlOutcome": "spam",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.3
+    },
+    {
+      "id": "3466896",
+      "report": "https://hackerone.com/reports/3466896",
+      "curlOutcome": "spam",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.9
+    },
+    {
+      "id": "3468410",
+      "report": "https://hackerone.com/reports/3468410",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.1
+    },
+    {
+      "id": "3470095",
+      "report": "https://hackerone.com/reports/3470095",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.2
+    },
+    {
+      "id": "3473182",
+      "report": "https://hackerone.com/reports/3473182",
+      "curlOutcome": "not-applicable",
+      "velidra": "needs_model",
+      "verdict": null,
+      "reason": "No raw HTTP request or curl command in the report.",
+      "ms": 0.4
+    },
+    {
+      "id": "3506159",
+      "report": "https://hackerone.com/reports/3506159",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.2
+    },
+    {
+      "id": "3514263",
+      "report": "https://hackerone.com/reports/3514263",
+      "curlOutcome": "not-applicable",
+      "velidra": "needs_model",
+      "verdict": null,
+      "reason": "No raw HTTP request or curl command in the report.",
+      "ms": 0.9
+    },
+    {
+      "id": "3516186",
+      "report": "https://hackerone.com/reports/3516186",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (integer overflow), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.2
+    },
+    {
+      "id": "3516202",
+      "report": "https://hackerone.com/reports/3516202",
+      "curlOutcome": "not-applicable",
+      "velidra": "not_auto_reproducible",
+      "verdict": null,
+      "reason": "This report claims a memory-safety bug (use-after-free), which cannot be settled by replaying web requests. A person should review it.",
+      "ms": 0.2
+    }
+  ]
+}

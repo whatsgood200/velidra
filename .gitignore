@@ -21,3 +21,6 @@ build/
 AGENTS.md
 CLAUDE.md
 EVENT.md
+
+# Third-party report text (copyright of its authors): kept local, never published.
+eval/external/

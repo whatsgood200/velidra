@@ -7,9 +7,11 @@ compatibility_flags = ["nodejs_compat"]
 # Public: the Forge app id the invocation token's audience must match.
 FORGE_APP_ID = "3f5aa591-c131-446e-a376-0c5fdc068fa5"
 
-[[kv_namespaces]]
-binding = "TASKS"
-id = "d62c90ed6e4f43c99ff38b822fabb837"
+[[d1_databases]]
+binding = "DB"
+database_name = "velidra"
+database_id = "099568a4-9391-47fb-9712-ce58842084d7"
+migrations_dir = "migrations"
 
 [observability]
 enabled = true

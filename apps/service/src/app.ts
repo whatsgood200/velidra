@@ -1,7 +1,8 @@
 // HTTP surface of the Velidra agent service. Only Forge (with a valid FIT) can
 // reach the A2A endpoint; /healthz is the one open route.
 
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
+import { forgeApi, type ForgeApiDeps } from "./forge-api";
 import type { AgentCard } from "@a2a-js/sdk";
 import {
   DefaultRequestHandler,
@@ -58,25 +59,38 @@ function sse(id: unknown, stream: AsyncGenerator<unknown>): Response {
   return new Response(body, { headers: { "content-type": "text/event-stream", "cache-control": "no-cache", "x-accel-buffering": "no" } });
 }
 
-export function createApp(deps: { appId: string; store: TaskStore; executor: AgentExecutor; jwks?: JWTVerifyGetKey }) {
+type Vars = { Variables: { invocation: ForgeInvocation; rawBody: string } };
+
+export function createApp(deps: { appId: string; store: TaskStore; executor: AgentExecutor; forge?: ForgeApiDeps; jwks?: JWTVerifyGetKey }) {
   const handler = new DefaultRequestHandler(agentCard, deps.store, deps.executor);
   const transport = new JsonRpcTransportHandler(handler);
-  const app = new Hono();
+  const app = new Hono<Vars>();
+
+  // Forge-only routes: a valid Forge Invocation Token first, then a size cap.
+  const forgeOnly: MiddlewareHandler<Vars> = async (c, next) => {
+    try {
+      c.set("invocation", await verifyForgeRequest(c.req.raw.headers, deps.appId, deps.jwks));
+    } catch (e) {
+      console.log(JSON.stringify({ event: "auth_rejected", path: c.req.path, reason: e instanceof FitError ? e.message : "error" }));
+      return c.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "unauthorized" } }, 401);
+    }
+    if (Number(c.req.header("content-length") ?? 0) > MAX_BODY) return c.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "request too large" } }, 413);
+    const raw = await c.req.text();
+    if (raw.length > MAX_BODY) return c.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "request too large" } }, 413);
+    c.set("rawBody", raw);
+    await next();
+  };
 
   app.get("/healthz", (c) => c.body(null, 204));
 
-  app.post("/a2a/json-rpc", async (c) => {
-    let invocation: ForgeInvocation;
-    try {
-      invocation = await verifyForgeRequest(c.req.raw.headers, deps.appId, deps.jwks);
-    } catch (e) {
-      console.log(JSON.stringify({ event: "auth_rejected", reason: e instanceof FitError ? e.message : "error" }));
-      return c.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "unauthorized" } }, 401);
-    }
-    const len = Number(c.req.header("content-length") ?? 0);
-    if (len > MAX_BODY) return c.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "request too large" } }, 413);
-    const text = await c.req.text();
-    if (text.length > MAX_BODY) return c.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "request too large" } }, 413);
+  if (deps.forge) {
+    app.use("/forge/*", forgeOnly);
+    app.route("/forge", forgeApi(deps.forge) as unknown as Hono<Vars>);
+  }
+
+  app.post("/a2a/json-rpc", forgeOnly, async (c) => {
+    const invocation = c.get("invocation");
+    const text = c.get("rawBody");
     let body: Record<string, unknown>;
     try {
       body = JSON.parse(text);

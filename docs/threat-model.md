@@ -83,3 +83,26 @@ This first deploy only proves Jira can assign a work item to Velidra: it acknowl
 ### Redeploy review, 14 Dec 2026 (service logging, panel stale-run fix)
 - Service now logs the field names of Jira's data parts, never their values, so report text, descriptions and tokens stay out of Cloudflare logs. No new entry point. No new findings.
 - Panel treats runs saved without account roles as not run. Read-only change to how stored runs are shown. No new findings.
+
+## Velidra service with live replay, review before deploy: 14 Dec 2026
+The service now replays reports. New actors and entry points:
+
+| Entry point | Who can trigger it | Cost to us | What they could gain or break |
+|---|---|---|---|
+| `POST /forge/run` (panel Run again) and the agent's SendMessage | Any Jira user who can view the work item on a site with the app installed | Up to 4 outbound requests to the target, 2 to 4 D1 writes | Use Velidra to send requests to a host they choose; replay a data-changing request; read another site's results |
+| `POST /forge/target/demo`, `/target/verify`, `/target/fix` | Project admins via the settings page (the resolver gates the module) | 1 request to Ledgerly, 1 D1 write | Point replays at a host they do not own; flip another site's demo |
+| `POST /forge/run/get`, `/runs`, `/target/get` | Panel, queue, settings | D1 reads | Read another site's runs or targets |
+
+| # | Finding | Severity | Decision | Fix, or why accepted | Attack test |
+|---|---|---|---|---|---|
+| R1 | Velidra as a request proxy: a report could name any host | High | Fix | Replays go only to the verified host; private and local names refused; redirects not followed (core egress rules, unchanged). Ownership proof is the token file at `/.well-known/velidra-<token>.txt`. This build connects only the hosted demo target, so no customer host is reachable yet | `apps/service/test/triage.test.ts` "a report pointing at another host is refused, not fetched", "no verified target means no replay"; core runner egress tests |
+| R2 | A viewer could trigger a data-changing replay | High | Fix | Data-changing methods return "Needs approval". Panel: the resolver checks EDIT_ISSUES before sending `approved`. Agent: pauses with input-required, and resumes only on "approve" from someone with EDIT_ISSUES (checked with the user's own token) | `apps/service/test/approval.test.ts` (four cases, including "someone without edit rights cannot approve") |
+| R3 | One site reading or changing another site's runs, targets or demo | High | Fix | The site id comes only from the verified Forge token; every table is keyed by it; each site gets its own demo tenant (hash of its site id), and its fix switch is keyed by an HMAC only the service holds | "another site cannot read this site's run or target", "another site's fix switch does not change this site's demo" |
+| R4 | Forged calls to `/forge/*` | High | Fix | Same token check as the A2A endpoint (RS256, Atlassian JWKS, our app audience, issuer, expiry, site present), then a 256 KiB cap | "Forge routes refuse calls without a valid token"; A2A attack tests |
+| R5 | Injection through keys or project names in the body | Medium | Fix | Keys must match Jira's format, the work item must belong to the project, all SQL is parameterised | "rejects malformed keys and a work item outside the project" |
+| R6 | A site replaying in a loop to burn our free plan or hammer a target | Medium | Fix | 300 replays per site per day (D1 counter), counted only when a replay is actually sent | "the daily cap stops replays for that site only" |
+| R7 | The user's forwarded Jira token sent somewhere else | High | Fix | Used only for Atlassian API hosts (https, atlassian.com, atlassian.net or atlassian-dev.net), never stored or logged | code review of `jiraUrl` in `src/executor.ts` |
+| R8 | Prompt injection in report text | n/a | Not reachable | No model in this build: plans come from the deterministic parser, the verdict from responses | `packages/core` parser and runner tests |
+| R9 | Report text in logs | Low | Fix | Logs hold method, site id, work item key, verdict-free event names and error messages capped at 200 characters | code review |
+| R10 | Credentials in stored evidence | Medium | Fix | Authorization, cookie and API-key headers are redacted before a run is stored (core runner, unchanged) | core runner tests |
+| R11 | Demo tenants share one host, so a report can name another site's tenant path | Low | Accept | The data is fictional; the fix switch and verification are keyed per site, so a stranger can read demo invoices (by design) but cannot change another site's demo state; voids live in memory only | n/a |

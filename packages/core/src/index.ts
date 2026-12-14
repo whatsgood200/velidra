@@ -4,3 +4,4 @@ export { buildPlan, classify, unsupportedClass, CANARY_HOST, type PlanResult } f
 export { reproduce, evaluate, buildRequest, assertEgress, EgressError, type RunOptions } from "./runner";
 export { fingerprint, pathTemplate } from "./fingerprint";
 export { planFromReport, type ReportPlanOutcome } from "./report";
+export { adfToText } from "./adf-text";

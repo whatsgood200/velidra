@@ -6,10 +6,11 @@ import api, { route } from "@forge/api";
 import { textToAdf, toAdf } from "./lib/adf";
 import { PANEL, QUEUE, SETTINGS, assertModule } from "./lib/guard";
 import { kvs } from "@forge/kvs";
-import { MockService, SAMPLES } from "./services/mock";
+import { SAMPLES, forTenant, tenantOf } from "./lib/samples";
+import { RemoteService } from "./services/remote";
 import type { VelidraService } from "./services/service";
 
-const service: VelidraService = new MockService();
+const service: VelidraService = new RemoteService();
 const resolver = new Resolver();
 
 interface Ctx {
@@ -58,7 +59,8 @@ resolver.define("getRun", ({ context }) =>
     assertModule(context, [PANEL]);
     const key = issueKey(context as Ctx);
     const pk = (context as Ctx).extension.project?.key ?? key.split("-")[0]!;
-    return { run: await service.getRun(key), target: await service.getTarget(pk) };
+    const [run, target] = await Promise.all([service.getRun(key, pk), service.getTarget(pk)]);
+    return { run, target };
   }),
 );
 
@@ -69,8 +71,9 @@ resolver.define("reproduce", ({ payload, context }) =>
     const approved = (payload as { approved?: unknown })?.approved === true;
     // Approving a state-changing replay needs edit rights on the work item, not just view.
     if (approved && !(await canEdit(key))) throw new Error("Only people who can edit this work item can approve a replay that changes data.");
-    const issue = (await jira(route`/rest/api/3/issue/${key}?fields=summary,project`)) as { fields: { summary: string; project: { key: string } } };
-    return service.reproduce({ issueKey: key, projectKey: issue.fields.project.key, summary: issue.fields.summary, approved });
+    // Read as the user: Velidra only replays reports the person can see.
+    const issue = (await jira(route`/rest/api/3/issue/${key}?fields=summary,project,description`)) as { fields: { summary: string; project: { key: string }; description: unknown } };
+    return service.reproduce({ issueKey: key, projectKey: issue.fields.project.key, summary: issue.fields.summary, description: issue.fields.description, approved });
   }),
 );
 
@@ -124,13 +127,15 @@ resolver.define("loadSamples", ({ context }) =>
     const types = project.issueTypes.filter((t) => !t.subtask);
     const type = types.find((t) => /^bug$/i.test(t.name)) ?? types.find((t) => /^task$/i.test(t.name)) ?? types[0];
     if (!type) throw new Error("This project has no issue type that can hold a report.");
+    const target = await service.getTarget(pk);
+    const tenant = target?.isDemo ? tenantOf(target.smokePath) : null;
+    if (!tenant) throw new Error("Choose the demo target first, so the samples point at your own copy of the demo app.");
     const created: { key: string; summary: string }[] = [];
     for (const s of SAMPLES) {
       const issue = (await jira(route`/rest/api/3/issue`, {
         method: "POST",
-        body: { fields: { project: { key: pk }, issuetype: { id: type.id }, summary: s.summary, description: toAdf(s.description) } },
+        body: { fields: { project: { key: pk }, issuetype: { id: type.id }, summary: s.summary, description: toAdf(forTenant(s.description, tenant)) } },
       })) as { key: string };
-      await service.markSample(issue.key, s.id);
       created.push({ key: issue.key, summary: s.summary });
     }
     await kvs.set(`samples:${pk}`, created);

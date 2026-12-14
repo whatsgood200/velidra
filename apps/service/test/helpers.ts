@@ -78,7 +78,7 @@ export async function fixture() {
   return { app, db, token, rpc, forge, privateKey, jiraIssues, calls, ledgerlyStore, perms };
 }
 
-export const send = (method = "SendMessage", key = "SEC-1") => ({
+export const send = (method = "SendMessage", key = "SEC-1", description = "GET /t/x/api/invoices/1042") => ({
   jsonrpc: "2.0",
   id: "r1",
   method,
@@ -88,7 +88,7 @@ export const send = (method = "SendMessage", key = "SEC-1") => ({
       role: "ROLE_USER",
       parts: [
         { text: "Investigate this report." },
-        { data: { userAccountId: "user-a", agentAccountId: "agent-1", issue: { id: "66400", fields: { key, summary: "IDOR on invoices", description: "GET /t/x/api/invoices/1042" } }, invocationType: "ISSUE_MANUAL_TRIGGER" } },
+        { data: { userAccountId: "user-a", agentAccountId: "agent-1", issue: { id: "66400", fields: { key, summary: "IDOR on invoices", description } }, invocationType: "ISSUE_MANUAL_TRIGGER" } },
         { data: { browsingContext: { url: "https://example.atlassian.net/browse/SEC-1", product: "jira" } } },
       ],
     },

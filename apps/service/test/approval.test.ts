@@ -3,14 +3,16 @@ import { fixture, sampleAdf, send } from "./helpers";
 
 type Task = { id: string; contextId: string; status: { state: string; message: unknown } };
 
-async function paused() {
+async function paused(headers: Record<string, string> = { "x-forge-oauth-user": "user-token", "x-forge-oauth-system": "system-token" }) {
   const f = await fixture();
   await f.forge("/target/demo", { projectKey: "SEC" });
   await f.forge("/target/verify", { projectKey: "SEC" });
-  f.jiraIssues.set("SEC-7", await sampleAdf("07-void-idor"));
+  const sample = await sampleAdf("07-void-idor");
+  f.jiraIssues.set("SEC-7", sample);
+  const plain = (sample.description.content[0]!.content[0]!.text as string);
   const t = await f.token();
-  const user = { "x-forge-oauth-user": "user-token", "x-forge-oauth-system": "system-token" };
-  const first = (await (await f.rpc(send("SendMessage", "SEC-7"), t, user)).json()) as { result: { task: Task } };
+  const user = headers;
+  const first = (await (await f.rpc(send("SendMessage", "SEC-7", plain), t, user)).json()) as { result: { task: Task } };
   const reply = async (text: string) => {
     const body = { jsonrpc: "2.0", id: "r2", method: "SendMessage", params: { message: { messageId: crypto.randomUUID(), role: "ROLE_USER", taskId: first.result.task.id, contextId: first.result.task.contextId, parts: [{ text }] } } };
     return ((await (await f.rpc(body, t, user)).json()) as { result: { task: Task } }).result.task;
@@ -65,6 +67,13 @@ describe("approval pause in the agent conversation", () => {
     f.perms.canEdit = false;
     const done = await reply("approve");
     expect(JSON.stringify(done.status.message)).toContain("Only people who can edit");
+    expect(voids()).toBe(0);
+  });
+
+  it("with no Jira token forwarded, the agent hands approval to the panel and sends nothing", async () => {
+    const { first, voids } = await paused({});
+    expect(first.status.state).toBe("TASK_STATE_COMPLETED");
+    expect(JSON.stringify(first.status.message)).toContain("Approve and replay");
     expect(voids()).toBe(0);
   });
 });

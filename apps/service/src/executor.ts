@@ -158,6 +158,11 @@ function userText(parts: Part[]): string {
   return parts.map((p) => (p.content?.$case === "text" ? p.content.value : "")).join(" ").trim();
 }
 
+/** Without a forwarded Jira token the agent cannot ask Jira who may approve, so the panel decides. */
+export function approvalHandoff(key: string, r: TriageResult): string {
+  return [`**Needs approval** · ${key}`, "", r.run.summary, "", `Nothing was sent. Someone who can edit ${key} can approve it with **Approve and replay** in the Velidra panel on ${key}.`].join("\n");
+}
+
 export function approvalPrompt(key: string, r: TriageResult): string {
   return [`**Needs approval** · ${key}`, "", r.run.summary, "", "This replay sends a request that changes data on your target. Reply **approve** to run it once. Any other reply stops here and nothing is sent."].join("\n");
 }
@@ -171,7 +176,7 @@ export function createExecutor(deps: TriageDeps): AgentExecutor {
       const paused = rc.task?.status?.state === TaskState.TASK_STATE_INPUT_REQUIRED;
       const item = workItemFrom(rc.userMessage.parts);
       const key = paused ? String(rc.task?.metadata?.issueKey ?? "") : item.key;
-      console.log(JSON.stringify({ event: "execute", taskId, tenant: rc.context.tenant, invocationType: item.invocationType, key, resume: paused }));
+      console.log(JSON.stringify({ event: "execute", taskId, tenant: rc.context.tenant, invocationType: item.invocationType, key, resume: paused, userToken: !!inv?.userToken, systemToken: !!inv?.systemToken }));
       // Every turn opens with the task event, including the resumed one (A2A SDK rule; Jira needs it too).
       const working = status(taskId, contextId, TaskState.TASK_STATE_WORKING, paused ? `Checking your answer for ${key}.` : `Reading ${key ?? "the work item"} and planning the replay.`);
       bus.publish(AgentEvent.task(rc.task ? { ...rc.task, status: working } : { id: taskId, contextId, artifacts: [], history: [], metadata: key ? { issueKey: key } : {}, status: working }));
@@ -186,7 +191,10 @@ export function createExecutor(deps: TriageDeps): AgentExecutor {
           return update(TaskState.TASK_STATE_COMPLETED, resultMessage(key, await triage(deps, { ...input, approved: true })));
         }
         const result = await triage(deps, input);
-        if (result.run.verdict === "awaiting_approval") return update(TaskState.TASK_STATE_INPUT_REQUIRED, approvalPrompt(key, result));
+        if (result.run.verdict === "awaiting_approval") {
+          if (!inv.userToken && !inv.systemToken) return update(TaskState.TASK_STATE_COMPLETED, approvalHandoff(key, result));
+          return update(TaskState.TASK_STATE_INPUT_REQUIRED, approvalPrompt(key, result));
+        }
         update(TaskState.TASK_STATE_COMPLETED, resultMessage(key, result));
       } catch (e) {
         console.log(JSON.stringify({ event: "execute_failed", taskId, message: e instanceof Error ? e.message.slice(0, 200) : "error" }));

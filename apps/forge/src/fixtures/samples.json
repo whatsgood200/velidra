@@ -1032,7 +1032,7 @@
       },
       "verdict": {
         "kind": "awaiting_approval",
-        "summary": "This replay sends POST /t/judgedemo01/api/invoices/{{B.invoiceId}}/void, which can change data on ledgerly-demo.velidra.workers.dev. Approve it to continue.",
+        "summary": "This replay sends POST /t/judgedemo01/api/invoices/1042/void, which can change data on ledgerly-demo.velidra.workers.dev. It runs only after someone who can edit the work item approves it.",
         "exchanges": []
       },
       "verdictApproved": {
@@ -1131,7 +1131,7 @@
       },
       "verdictAfterFix": {
         "kind": "awaiting_approval",
-        "summary": "This replay sends POST /t/judgedemo01/api/invoices/{{B.invoiceId}}/void, which can change data on ledgerly-demo.velidra.workers.dev. Approve it to continue.",
+        "summary": "This replay sends POST /t/judgedemo01/api/invoices/1042/void, which can change data on ledgerly-demo.velidra.workers.dev. It runs only after someone who can edit the work item approves it.",
         "exchanges": []
       },
       "verdictApprovedAfterFix": {

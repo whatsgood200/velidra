@@ -81,7 +81,7 @@ function App() {
                 </Button>
               </ButtonGroup>
               <Text size="small" color="color.text.subtlest">
-                Your own staging targets (prove ownership with a token file, then add two test accounts) become available when the Velidra service is connected.
+                Connecting your own staging target (prove ownership with a token file, then add two test accounts) is not in this build yet. The demo app shows every verdict.
               </Text>
             </Stack>
           ) : (

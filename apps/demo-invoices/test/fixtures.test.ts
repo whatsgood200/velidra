@@ -25,9 +25,10 @@ const target: Target = {
 };
 
 async function build() {
-  const labels = JSON.parse(readFileSync(join(root, "samples/labels.json"), "utf8")) as { reports: { file: string; expected: string }[] };
+  const labels = JSON.parse(readFileSync(join(root, "samples/labels.json"), "utf8")) as { reports: { file: string; expected: string; set: string }[] };
   const samples = [];
-  for (const { file } of labels.reports) {
+  // The judge sample set: the curated regression reports, not the measurement set.
+  for (const { file } of labels.reports.filter((r) => r.set === "regression")) {
     const text = readFileSync(join(root, "samples/reports", file), "utf8").replaceAll("{{DEMO_HOST}}", HOST).replaceAll("{{TENANT}}", TENANT);
     const [heading, ...rest] = text.split("\n");
     const outcome = planFromReport(text, target, "d3m0");

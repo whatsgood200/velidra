@@ -25,7 +25,7 @@ export async function reproduce(plan: ReproPlan, target: Target, opts: RunOption
   if (!SAFE_METHODS.includes(plan.exploit.method) && !opts.approved) {
     return {
       kind: "awaiting_approval",
-      summary: `This replay sends ${plan.exploit.method} ${displayPath(plan.exploit.path, target)}, which can change data on ${target.verifiedHost}. Approve it to continue.`,
+      summary: `This replay sends ${plan.exploit.method} ${displayPath(plan.exploit.path, target)}, which can change data on ${target.verifiedHost}. It runs only after someone who can edit the work item approves it.`,
       exchanges,
     };
   }

@@ -33,6 +33,8 @@ const UNSUPPORTED: [RegExp, string][] = [
   [/timing attack|side[- ]channel/, "timing or side-channel attack"],
   [/path traversal|directory traversal|local file (disclosure|inclusion|read)|\blfi\b/, "path traversal or local file access"],
   [/(broken|risky|weak) (cryptographic|crypto|cipher|hash)|cwe-327/, "weak cryptography"],
+  [/\bcsrf\b|cross[- ]site request forgery/, "cross-site request forgery (needs a victim's browser)"],
+  [/clickjacking|x-frame-options|frame-ancestors/, "clickjacking (needs a victim's browser)"],
   [/hard[- ]?coded (private )?(keys?|credentials?|secrets?|passwords?)|exposed? (private )?keys?/, "secret exposure in source"],
 ];
 const SUPPORTED_NAMED = /\b(idor|insecure direct object|open redirect|reflected xss)\b|missing ownership check/;
@@ -45,13 +47,26 @@ export function unsupportedClass(text: string): string | null {
   return null;
 }
 
+// Access to someone else's object, as reporters actually phrase it (English, plus
+// common Spanish, Portuguese and French phrasings).
+const IDOR_WORDS = new RegExp(
+  [
+    "\\bidor\\b", "\\bbola\\b", "insecure direct object", "broken (object level )?(access control|authorization)",
+    "horizontal privilege", "(another|other|different) (user|customer|company|account|tenant|organi[sz]ation)('?s)?\\b",
+    "(no|missing|without( an?)?) ownership check", "(does not|doesn't) check who owns", "belongs? to (another|someone else|other|a different)",
+    "not (my|our) (customer|invoice|account|order|data)", "(is not|isn't) (mine|ours)",
+    "de otr[oa]s? (usuario|cliente|empresa|cuenta)", "otra empresa", "no es m[ií][oa]", "de outr[oa]s? (usu[aá]rio|cliente|empresa)",
+    "d'un autre (utilisateur|client)", "d'une autre (entreprise|soci[ée]t[ée])",
+  ].join("|"),
+);
+
 export function classify(text: string): VulnClass | "unsupported" | null {
   const t = text.toLowerCase();
   if (unsupportedClass(t)) return "unsupported";
   if (/\bopen redirect\b|unvalidated redirect/.test(t)) return "open_redirect";
-  if (/\bidor\b|\bbola\b|insecure direct object|broken (object level )?(access control|authorization)|another user'?s|other users'?|(no|missing|without( an?)?) ownership check|(does not|doesn't) check who owns|belongs? to (another|someone else|other)/.test(t)) return "idor";
-  if (/\b(reflected )?xss\b|cross[- ]site scripting/.test(t)) return "reflected_xss";
-  if (/unauthenticated|without (any )?(authentication|auth|login|a session)|missing authentication|no auth(entication)? (is )?required/.test(t)) return "missing_auth";
+  if (IDOR_WORDS.test(t)) return "idor";
+  if (/\b(reflected )?xss\b|cross[- ]site scripting|reflects? (html|script|input)|(alert|prompt|confirm)\(|\bon(error|load)=|<script/.test(t)) return "reflected_xss";
+  if (/unauthenticated|without (any )?(authentication|auth|login|a session)|missing authentication|no auth(entication)? (is )?required|no (token|login|session) (is )?(needed|required)|to anyone/.test(t)) return "missing_auth";
   return null;
 }
 

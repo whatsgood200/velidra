@@ -5,12 +5,16 @@
 import type { HttpMethod, ParsedRequest } from "./types";
 
 const METHODS: readonly HttpMethod[] = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
-const REQUEST_LINE = /^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)\s+(\S+)\s+HTTP\/\d(?:\.\d)?\s*$/;
+// Methods in any case ("get /x HTTP/1.1" from some proxies); the target may hold
+// unencoded spaces when a reporter pastes a payload by hand.
+const REQUEST_LINE = /^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)\s+(.+?)\s+HTTP\/\d(?:\.\d)?\s*$/i;
 const MAX_BODY = 64 * 1024;
 
 export function extractRequests(text: string): ParsedRequest[] {
   const normalized = text.replace(/\r\n?/g, "\n");
-  return [...parseRawHttp(normalized), ...parseCurl(normalized)];
+  const found = [...parseRawHttp(normalized), ...parseCurl(normalized)];
+  // Only when nothing exact was pasted: a URL or "POST /path" written in a sentence.
+  return found.length > 0 ? found : parseProse(normalized);
 }
 
 function parseRawHttp(text: string): ParsedRequest[] {
@@ -19,8 +23,8 @@ function parseRawHttp(text: string): ParsedRequest[] {
   for (let i = 0; i < lines.length; i++) {
     const m = REQUEST_LINE.exec(lines[i]!.trim());
     if (!m) continue;
-    const method = m[1] as HttpMethod;
-    const target = m[2]!;
+    const method = m[1]!.toUpperCase() as HttpMethod;
+    const target = m[2]!.replace(/ /g, "%20");
     const headers: Record<string, string> = {};
     let j = i + 1;
     for (; j < lines.length; j++) {
@@ -184,4 +188,37 @@ function locate(target: string, hostHeader: string | null): Pick<ParsedRequest, 
 function withoutHost(headers: Record<string, string>): Record<string, string> {
   const { host: _host, ...rest } = headers;
   return rest;
+}
+
+const PROSE_URL = /https?:\/\/[^\s|)\]`'"]+/gi;
+const PROSE_PATH = /\b(GET|HEAD|POST|PUT|PATCH|DELETE)\s+(\/[^\s,;`'"]+)/g;
+
+/**
+ * Requests described in words: a full URL in a sentence or table, or "POST /path".
+ * Headers written inline ("Authorization: Bearer ...") and a "host example.com"
+ * mention are picked up. "changed ... to 1042" right after a URL swaps its last id.
+ */
+function parseProse(text: string): ParsedRequest[] {
+  const out: ParsedRequest[] = [];
+  const headers: Record<string, string> = {};
+  const auth = /\bauthorization:\s*((?:bearer|basic)\s+[A-Za-z0-9._~+\/=-]+)/i.exec(text);
+  if (auth) headers["authorization"] = auth[1]!.replace(/[.,]+$/, "");
+  const hostWord = /\bhost:?\s+([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i.exec(text)?.[1]?.replace(/[.,]+$/, "") ?? null;
+  const tableMethod = /\bmethod\b[\s|:]*\b(GET|HEAD|POST|PUT|PATCH|DELETE)\b/i.exec(text)?.[1]?.toUpperCase() as HttpMethod | undefined;
+
+  for (const m of text.matchAll(PROSE_URL)) {
+    let url = m[0].replace(/[.,;:!?]+$/, "");
+    const after = text.slice(m.index! + m[0].length, m.index! + m[0].length + 60);
+    const swap = /^\s+to\s+(\d{1,12})\b/.exec(after);
+    if (swap && /\/\d+$/.test(url)) url = url.replace(/\d+$/, swap[1]!);
+    const before = text.slice(Math.max(0, m.index! - 24), m.index!);
+    const method = (/\b(GET|HEAD|POST|PUT|PATCH|DELETE)\b\s*$/.exec(before)?.[1] as HttpMethod | undefined) ?? tableMethod ?? "GET";
+    const loc = locate(url, null);
+    if (loc) out.push({ method, ...loc, headers: { ...headers }, body: null, source: "prose" });
+  }
+  for (const m of text.matchAll(PROSE_PATH)) {
+    const loc = locate(m[2]!.replace(/[.,;:!?]+$/, ""), hostWord);
+    if (loc) out.push({ method: m[1] as HttpMethod, ...loc, headers: { ...headers }, body: null, source: "prose" });
+  }
+  return out;
 }

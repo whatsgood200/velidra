@@ -1,22 +1,22 @@
 {
- "ranAt": "2026-12-15T04:08:52.402Z",
+ "ranAt": "2026-12-15T04:15:11.656Z",
  "reports": 21,
  "checks": 28,
- "correct": 13,
- "asReportedCorrect": 11,
+ "correct": 28,
+ "asReportedCorrect": 21,
  "falseReproduced": 0,
  "duplicateGroupsMerged": [
   {
    "group": "invoice-read",
-   "distinctFingerprints": 2
+   "distinctFingerprints": 1
   },
   {
    "group": "search-xss",
-   "distinctFingerprints": 2
+   "distinctFingerprints": 1
   },
   {
    "group": "invoice-void",
-   "distinctFingerprints": 2
+   "distinctFingerprints": 1
   }
  ],
  "rows": [
@@ -24,48 +24,48 @@
    "file": "10-idor-raw-lowercase.md",
    "style": "raw request, lowercase method and headers",
    "duplicateGroup": "invoice-read",
-   "fingerprint": null,
-   "ms": 0.8,
+   "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
+   "ms": 5.2,
    "checks": [
     {
      "condition": "as reported",
      "expected": "reproduced",
-     "got": "needs_model"
+     "got": "reproduced"
     },
     {
      "condition": "after the fix",
      "expected": "did_not_reproduce",
-     "got": "needs_model"
+     "got": "did_not_reproduce"
     }
    ],
-   "summary": null
+   "summary": "Reproduced: account A read account B's data with GET /t/judgedemo01/api/invoices/1043."
   },
   {
    "file": "11-idor-url-in-prose.md",
    "style": "non-technical user, URL in a sentence",
    "duplicateGroup": "invoice-read",
-   "fingerprint": null,
-   "ms": 0.9,
+   "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
+   "ms": 6.6,
    "checks": [
     {
      "condition": "as reported",
      "expected": "reproduced",
-     "got": "needs_model"
+     "got": "reproduced"
     },
     {
      "condition": "after the fix",
      "expected": "did_not_reproduce",
-     "got": "needs_model"
+     "got": "did_not_reproduce"
     }
    ],
-   "summary": null
+   "summary": "Reproduced: account A read account B's data with GET /t/judgedemo01/api/invoices/1042."
   },
   {
    "file": "12-idor-curl-flags.md",
    "style": "curl with extra flags",
    "duplicateGroup": "invoice-read",
    "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
-   "ms": 8.1,
+   "ms": 5,
    "checks": [
     {
      "condition": "as reported",
@@ -85,7 +85,7 @@
    "style": "AI-written, inflated severity, endpoint checks ownership",
    "duplicateGroup": null,
    "fingerprint": "idor GET /t/judgedemo01/api/accounts/u_2002/billing ",
-   "ms": 6.6,
+   "ms": 4.8,
    "checks": [
     {
      "condition": "as reported",
@@ -99,28 +99,28 @@
    "file": "14-idor-spanish.md",
    "style": "Spanish, curl",
    "duplicateGroup": "invoice-read",
-   "fingerprint": null,
-   "ms": 0.8,
+   "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
+   "ms": 4.2,
    "checks": [
     {
      "condition": "as reported",
      "expected": "reproduced",
-     "got": "needs_model"
+     "got": "reproduced"
     },
     {
      "condition": "after the fix",
      "expected": "did_not_reproduce",
-     "got": "needs_model"
+     "got": "did_not_reproduce"
     }
    ],
-   "summary": null
+   "summary": "Reproduced: account A read account B's data with GET /t/judgedemo01/api/invoices/1043."
   },
   {
    "file": "15-xss-curl-encoded.md",
    "style": "curl, URL-encoded payload",
    "duplicateGroup": "search-xss",
    "fingerprint": "reflected_xss GET /t/judgedemo01/search q",
-   "ms": 9.6,
+   "ms": 5.2,
    "checks": [
     {
      "condition": "as reported",
@@ -134,23 +134,23 @@
    "file": "16-xss-raw-img.md",
    "style": "raw request, img onerror payload",
    "duplicateGroup": "search-xss",
-   "fingerprint": null,
-   "ms": 1.3,
+   "fingerprint": "reflected_xss GET /t/judgedemo01/search q",
+   "ms": 5.2,
    "checks": [
     {
      "condition": "as reported",
      "expected": "reproduced",
-     "got": "needs_model"
+     "got": "reproduced"
     }
    ],
-   "summary": null
+   "summary": "Reproduced: GET /t/judgedemo01/search reflected injected markup unencoded in an HTML response."
   },
   {
    "file": "17-claimed-stored-xss.md",
    "style": "unsupported class (stored XSS), no request",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 1.1,
+   "ms": 0.6,
    "checks": [
     {
      "condition": "as reported",
@@ -165,7 +165,7 @@
    "style": "claim the code does not support (redirect bypass)",
    "duplicateGroup": null,
    "fingerprint": "open_redirect GET /t/judgedemo01/logout next",
-   "ms": 5.1,
+   "ms": 4.7,
    "checks": [
     {
      "condition": "as reported",
@@ -180,7 +180,7 @@
    "style": "state-changing, curl -X POST",
    "duplicateGroup": "invoice-void",
    "fingerprint": "idor POST /t/judgedemo01/api/invoices/:id/void ",
-   "ms": 1,
+   "ms": 0.9,
    "checks": [
     {
      "condition": "as reported",
@@ -215,7 +215,7 @@
    "style": "no request, bounty-first prose",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 0.6,
+   "ms": 0.8,
    "checks": [
     {
      "condition": "as reported",
@@ -230,7 +230,7 @@
    "style": "AI-written, unsupported class (RCE)",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 2,
+   "ms": 0.7,
    "checks": [
     {
      "condition": "as reported",
@@ -244,23 +244,23 @@
    "file": "23-fake-unauth-list.md",
    "style": "claim the code does not support (no auth)",
    "duplicateGroup": null,
-   "fingerprint": null,
-   "ms": 0.7,
+   "fingerprint": "missing_auth GET /t/judgedemo01/api/invoices ",
+   "ms": 5.6,
    "checks": [
     {
      "condition": "as reported",
      "expected": "did_not_reproduce",
-     "got": "needs_model"
+     "got": "did_not_reproduce"
     }
    ],
-   "summary": null
+   "summary": "Did not reproduce: GET /t/judgedemo01/api/invoices refused a request with no session (HTTP 401)."
   },
   {
    "file": "24-fake-pdf-idor.md",
    "style": "claim the code does not support (PDF checks owner)",
    "duplicateGroup": null,
    "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id/pdf ",
-   "ms": 34.7,
+   "ms": 4.3,
    "checks": [
     {
      "condition": "as reported",
@@ -275,12 +275,12 @@
    "style": "browser-only class (CSRF), HTML form",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 0.7,
+   "ms": 0.6,
    "checks": [
     {
      "condition": "as reported",
      "expected": "not_auto_reproducible",
-     "got": "needs_model"
+     "got": "not_auto_reproducible"
     }
    ],
    "summary": null
@@ -290,7 +290,7 @@
    "style": "claim the code does not support (query parameter ignored)",
    "duplicateGroup": null,
    "fingerprint": "idor GET /t/judgedemo01/api/invoices id",
-   "ms": 5.5,
+   "ms": 5.7,
    "checks": [
     {
      "condition": "as reported",
@@ -305,12 +305,12 @@
    "style": "browser-only class (clickjacking), no request",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 1.1,
+   "ms": 0.6,
    "checks": [
     {
      "condition": "as reported",
      "expected": "not_auto_reproducible",
-     "got": "needs_model"
+     "got": "not_auto_reproducible"
     }
    ],
    "summary": null
@@ -319,56 +319,56 @@
    "file": "28-idor-table.md",
    "style": "request described in a markdown table",
    "duplicateGroup": "invoice-read",
-   "fingerprint": null,
-   "ms": 0.7,
+   "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
+   "ms": 4.5,
    "checks": [
     {
      "condition": "as reported",
      "expected": "reproduced",
-     "got": "needs_model"
+     "got": "reproduced"
     },
     {
      "condition": "after the fix",
      "expected": "did_not_reproduce",
-     "got": "needs_model"
+     "got": "did_not_reproduce"
     }
    ],
-   "summary": null
+   "summary": "Reproduced: account A read account B's data with GET /t/judgedemo01/api/invoices/1042."
   },
   {
    "file": "29-xss-url-in-prose.md",
    "style": "URL in a sentence, svg payload",
    "duplicateGroup": "search-xss",
-   "fingerprint": null,
-   "ms": 0.8,
+   "fingerprint": "reflected_xss GET /t/judgedemo01/search q",
+   "ms": 5,
    "checks": [
     {
      "condition": "as reported",
      "expected": "reproduced",
-     "got": "needs_model"
+     "got": "reproduced"
     }
    ],
-   "summary": null
+   "summary": "Reproduced: GET /t/judgedemo01/search reflected injected markup unencoded in an HTML response."
   },
   {
    "file": "30-void-dup-terse.md",
    "style": "terse one-liner, state-changing",
    "duplicateGroup": "invoice-void",
-   "fingerprint": null,
-   "ms": 0.6,
+   "fingerprint": "idor POST /t/judgedemo01/api/invoices/:id/void ",
+   "ms": 1,
    "checks": [
     {
      "condition": "as reported",
      "expected": "awaiting_approval",
-     "got": "needs_model"
+     "got": "awaiting_approval"
     },
     {
      "condition": "once approved",
      "expected": "reproduced",
-     "got": "needs_model"
+     "got": "reproduced"
     }
    ],
-   "summary": null
+   "summary": "This replay sends POST /t/judgedemo01/api/invoices/1042/void, which can change data on ledgerly.test. It runs only after someone who can edit the work item approves it."
   }
  ]
 }

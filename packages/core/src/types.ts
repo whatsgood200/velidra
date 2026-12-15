@@ -16,7 +16,7 @@ export interface ParsedRequest {
   path: string;
   headers: Record<string, string>;
   body: string | null;
-  source: "raw-http" | "curl";
+  source: "raw-http" | "curl" | "prose";
 }
 
 /** Who sends a replayed request. Sessions come only from configured accounts. */

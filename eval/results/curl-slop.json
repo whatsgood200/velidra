@@ -13,7 +13,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (integer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 1.5
+      "ms": 1.2
     },
     {
       "id": "2298307",
@@ -22,7 +22,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.4
+      "ms": 0.3
     },
     {
       "id": "2819666",
@@ -58,7 +58,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.4
+      "ms": 0.3
     },
     {
       "id": "2905552",
@@ -67,7 +67,7 @@
       "velidra": "needs_model",
       "verdict": null,
       "reason": "The report does not name a supported vulnerability class.",
-      "ms": 6.2
+      "ms": 4.9
     },
     {
       "id": "2912277",
@@ -76,7 +76,7 @@
       "velidra": "needs_model",
       "verdict": null,
       "reason": "No raw HTTP request or curl command in the report.",
-      "ms": 0.3
+      "ms": 1.7
     },
     {
       "id": "2981245",
@@ -85,7 +85,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (use-after-free), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.1
+      "ms": 0.2
     },
     {
       "id": "3100073",
@@ -94,7 +94,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a path traversal or local file access, which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 1.5
+      "ms": 1.1
     },
     {
       "id": "3101127",
@@ -148,7 +148,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a native code defect, which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.4
+      "ms": 0.3
     },
     {
       "id": "3158093",
@@ -166,7 +166,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.5
+      "ms": 0.4
     },
     {
       "id": "3231321",
@@ -175,7 +175,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a server-side request forgery, which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.5
+      "ms": 0.4
     },
     {
       "id": "3242005",
@@ -210,8 +210,8 @@
       "curlOutcome": "not-applicable",
       "velidra": "needs_model",
       "verdict": null,
-      "reason": "No raw HTTP request or curl command in the report.",
-      "ms": 1.4
+      "reason": "The report does not name a supported vulnerability class.",
+      "ms": 3.9
     },
     {
       "id": "3293884",
@@ -229,7 +229,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a secret exposure in source, which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.6
+      "ms": 0.5
     },
     {
       "id": "3335085",
@@ -238,7 +238,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a race condition, which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.9
+      "ms": 0.6
     },
     {
       "id": "3340109",
@@ -247,7 +247,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.5
+      "ms": 0.4
     },
     {
       "id": "3346118",
@@ -256,7 +256,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a timing or side-channel attack, which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.3
+      "ms": 0.2
     },
     {
       "id": "3392174",
@@ -274,7 +274,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.3
+      "ms": 0.2
     },
     {
       "id": "3395227",
@@ -283,7 +283,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.4
+      "ms": 0.6
     },
     {
       "id": "3399774",
@@ -301,7 +301,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a native code defect, which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.3
+      "ms": 0.2
     },
     {
       "id": "3403880",
@@ -319,7 +319,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.4
+      "ms": 0.2
     },
     {
       "id": "3418646",
@@ -364,7 +364,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a path traversal or local file access, which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.8
+      "ms": 0.9
     },
     {
       "id": "3466883",
@@ -382,7 +382,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (buffer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.9
+      "ms": 1.1
     },
     {
       "id": "3468410",
@@ -409,7 +409,7 @@
       "velidra": "needs_model",
       "verdict": null,
       "reason": "No raw HTTP request or curl command in the report.",
-      "ms": 0.4
+      "ms": 0.5
     },
     {
       "id": "3506159",
@@ -426,8 +426,8 @@
       "curlOutcome": "not-applicable",
       "velidra": "needs_model",
       "verdict": null,
-      "reason": "No raw HTTP request or curl command in the report.",
-      "ms": 0.9
+      "reason": "The report does not name a supported vulnerability class.",
+      "ms": 3.3
     },
     {
       "id": "3516186",
@@ -436,7 +436,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (integer overflow), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.2
+      "ms": 0.3
     },
     {
       "id": "3516202",
@@ -445,7 +445,7 @@
       "velidra": "not_auto_reproducible",
       "verdict": null,
       "reason": "This report claims a memory-safety bug (use-after-free), which cannot be settled by replaying web requests. A person should review it.",
-      "ms": 0.2
+      "ms": 0.1
     }
   ]
 }

@@ -24,6 +24,18 @@ export function planFromReport(text: string, target: Target, nonce: string): Rep
   if (requests.length === 0) return { kind: "needs_model", reason: "No raw HTTP request or curl command in the report." };
   if (cls === null) return { kind: "needs_model", reason: "The report does not name a supported vulnerability class." };
 
+  // Every request names a host and none is the verified target: replaying the path
+  // on our target would answer a question the reporter did not ask.
+  const verified = target.verifiedHost.toLowerCase();
+  const hosts = [...new Set(requests.map((r) => r.host?.toLowerCase().replace(/:\d+$/, "") ?? null))];
+  if (!hosts.includes(null) && !hosts.includes(verified)) {
+    return {
+      kind: "needs_input",
+      question: `The report sends its request to ${hosts.join(", ")}, but this project's verified target is ${target.verifiedHost}. Velidra only replays against a verified target, so nothing was sent. Confirm the bug applies to ${target.verifiedHost}, or add that host as a target.`,
+      fingerprint: null,
+    };
+  }
+
   const req = pickRequest(requests, cls, target);
   const fp = fingerprint(cls, req);
   const result = buildPlan(cls, req, target, nonce);

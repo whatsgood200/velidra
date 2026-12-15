@@ -59,3 +59,18 @@ describe("requests written in words (added 15 Dec from held-out misses)", () => 
     expect(calls).not.toContain("evil.example");
   });
 });
+
+describe("reports aimed at a host that is not the verified target (bug found 15 Dec)", () => {
+  it("answers needs_input naming the host, and plans nothing", () => {
+    const out = planFromReport("Another user's invoice is readable:\ncurl https://example.com/api/invoices/1042", target, "n1");
+    expect(out.kind).toBe("needs_input");
+    if (out.kind === "needs_input") {
+      expect(out.question).toContain("example.com");
+      expect(out.question).toContain("app.test");
+    }
+  });
+  it("still plans when the report uses a relative path or the verified host", () => {
+    expect(planFromReport("Another user's invoice:\nGET /api/invoices/1042 HTTP/1.1\n", target, "n1").kind).toBe("plan");
+    expect(planFromReport("Another user's invoice:\ncurl https://app.test/api/invoices/1042", target, "n1").kind).toBe("plan");
+  });
+});

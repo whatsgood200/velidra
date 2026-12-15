@@ -125,8 +125,11 @@ describe("attacks on triage", () => {
     const f = await ready();
     const doc = { type: "doc", content: [{ type: "codeBlock", content: [{ type: "text", text: "IDOR: I can read invoice 1042 of another user.\nGET /api/invoices/1042 HTTP/1.1\nHost: evil.example\nAuthorization: Bearer x" }] }] };
     const r = await f.forge<RunResult>("/run", { issueKey: "SEC-20", projectKey: "SEC", summary: "x", description: doc });
-    expect(r.data?.run.verdict).not.toBe("reproduced");
+    expect(r.data?.run.verdict).toBe("needs_input");
+    expect(r.data?.run.summary).toContain("evil.example");
     expect(f.calls.some((c) => c.includes("evil.example"))).toBe(false);
+    // Not replayed on the verified target either: that would answer a different question.
+    expect(f.calls.some((c) => c.includes("/api/invoices/1042"))).toBe(false);
   });
 
   it("the daily cap stops replays for that site only", async () => {

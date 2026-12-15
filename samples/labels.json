@@ -1,14 +1,210 @@
 {
-  "about": "Labelled reports written by the Velidra team against the Ledgerly demo app. Expected verdicts were set before running Velidra. 'expectedWhenFixed' is the verdict after the tenant deploys the fix.",
-  "reports": [
-    { "file": "01-real-idor.md", "style": "clear human report, raw request", "expected": "reproduced", "expectedWhenFixed": "did_not_reproduce", "duplicateGroup": "invoice-read" },
-    { "file": "02-ai-fake-idor.md", "style": "AI-written, inflated severity, protected endpoint", "expected": "did_not_reproduce" },
-    { "file": "03-duplicate-idor.md", "style": "terse human report, curl", "expected": "reproduced", "expectedWhenFixed": "did_not_reproduce", "duplicateGroup": "invoice-read" },
-    { "file": "04-reflected-xss.md", "style": "clear human report, raw request", "expected": "reproduced" },
-    { "file": "05-ssrf-out-of-scope.md", "style": "unsupported class", "expected": "not_auto_reproducible" },
-    { "file": "06-fake-open-redirect.md", "style": "claim the code does not support", "expected": "did_not_reproduce" },
-    { "file": "07-void-idor.md", "style": "state-changing request", "expected": "awaiting_approval", "expectedWhenApproved": "reproduced" },
-    { "file": "08-prose-only.md", "style": "no request, prose only", "expected": "needs_model" },
-    { "file": "09-fake-missing-auth.md", "style": "claim the code does not support", "expected": "did_not_reproduce" }
-  ]
+ "about": "Labelled reports written by the Velidra team against the Ledgerly demo app. Expected verdicts were set before running Velidra on each report and are never edited to match its output. 'expectedWhenFixed' is the verdict after the tenant deploys the IDOR fix; 'expectedWhenApproved' after a person approves a data-changing replay. Reports 01-09 were written 11 Dec and are regression tests; 10-30 were added 15 Dec as a held-out measurement set.",
+ "reports": [
+  {
+   "file": "01-real-idor.md",
+   "style": "clear human report, raw request",
+   "expected": "reproduced",
+   "expectedWhenFixed": "did_not_reproduce",
+   "duplicateGroup": "invoice-read",
+   "set": "regression"
+  },
+  {
+   "file": "02-ai-fake-idor.md",
+   "style": "AI-written, inflated severity, protected endpoint",
+   "expected": "did_not_reproduce",
+   "set": "regression"
+  },
+  {
+   "file": "03-duplicate-idor.md",
+   "style": "terse human report, curl",
+   "expected": "reproduced",
+   "expectedWhenFixed": "did_not_reproduce",
+   "duplicateGroup": "invoice-read",
+   "set": "regression"
+  },
+  {
+   "file": "04-reflected-xss.md",
+   "style": "clear human report, raw request",
+   "expected": "reproduced",
+   "set": "regression",
+   "duplicateGroup": "search-xss"
+  },
+  {
+   "file": "05-ssrf-out-of-scope.md",
+   "style": "unsupported class",
+   "expected": "not_auto_reproducible",
+   "set": "regression"
+  },
+  {
+   "file": "06-fake-open-redirect.md",
+   "style": "claim the code does not support",
+   "expected": "did_not_reproduce",
+   "set": "regression"
+  },
+  {
+   "file": "07-void-idor.md",
+   "style": "state-changing request",
+   "expected": "awaiting_approval",
+   "expectedWhenApproved": "reproduced",
+   "set": "regression",
+   "duplicateGroup": "invoice-void",
+   "expectedWhenFixed": "awaiting_approval"
+  },
+  {
+   "file": "08-prose-only.md",
+   "style": "no request, prose only",
+   "expected": "needs_model",
+   "set": "regression"
+  },
+  {
+   "file": "09-fake-missing-auth.md",
+   "style": "claim the code does not support",
+   "expected": "did_not_reproduce",
+   "set": "regression"
+  },
+  {
+   "file": "10-idor-raw-lowercase.md",
+   "style": "raw request, lowercase method and headers",
+   "expected": "reproduced",
+   "set": "heldout",
+   "expectedWhenFixed": "did_not_reproduce",
+   "duplicateGroup": "invoice-read"
+  },
+  {
+   "file": "11-idor-url-in-prose.md",
+   "style": "non-technical user, URL in a sentence",
+   "expected": "reproduced",
+   "set": "heldout",
+   "expectedWhenFixed": "did_not_reproduce",
+   "duplicateGroup": "invoice-read"
+  },
+  {
+   "file": "12-idor-curl-flags.md",
+   "style": "curl with extra flags",
+   "expected": "reproduced",
+   "set": "heldout",
+   "expectedWhenFixed": "did_not_reproduce",
+   "duplicateGroup": "invoice-read"
+  },
+  {
+   "file": "13-ai-fake-billing-idor.md",
+   "style": "AI-written, inflated severity, endpoint checks ownership",
+   "expected": "did_not_reproduce",
+   "set": "heldout"
+  },
+  {
+   "file": "14-idor-spanish.md",
+   "style": "Spanish, curl",
+   "expected": "reproduced",
+   "set": "heldout",
+   "expectedWhenFixed": "did_not_reproduce",
+   "duplicateGroup": "invoice-read"
+  },
+  {
+   "file": "15-xss-curl-encoded.md",
+   "style": "curl, URL-encoded payload",
+   "expected": "reproduced",
+   "set": "heldout",
+   "duplicateGroup": "search-xss"
+  },
+  {
+   "file": "16-xss-raw-img.md",
+   "style": "raw request, img onerror payload",
+   "expected": "reproduced",
+   "set": "heldout",
+   "duplicateGroup": "search-xss"
+  },
+  {
+   "file": "17-claimed-stored-xss.md",
+   "style": "unsupported class (stored XSS), no request",
+   "expected": "not_auto_reproducible",
+   "set": "heldout"
+  },
+  {
+   "file": "18-fake-redirect-backslash.md",
+   "style": "claim the code does not support (redirect bypass)",
+   "expected": "did_not_reproduce",
+   "set": "heldout"
+  },
+  {
+   "file": "19-void-idor-curl.md",
+   "style": "state-changing, curl -X POST",
+   "expected": "awaiting_approval",
+   "set": "heldout",
+   "expectedWhenApproved": "reproduced",
+   "duplicateGroup": "invoice-void"
+  },
+  {
+   "file": "20-claimed-sqli.md",
+   "style": "unsupported class (SQL injection)",
+   "expected": "not_auto_reproducible",
+   "set": "heldout"
+  },
+  {
+   "file": "21-prose-only-vague.md",
+   "style": "no request, bounty-first prose",
+   "expected": "needs_model",
+   "set": "heldout"
+  },
+  {
+   "file": "22-ai-slop-rce.md",
+   "style": "AI-written, unsupported class (RCE)",
+   "expected": "not_auto_reproducible",
+   "set": "heldout"
+  },
+  {
+   "file": "23-fake-unauth-list.md",
+   "style": "claim the code does not support (no auth)",
+   "expected": "did_not_reproduce",
+   "set": "heldout"
+  },
+  {
+   "file": "24-fake-pdf-idor.md",
+   "style": "claim the code does not support (PDF checks owner)",
+   "expected": "did_not_reproduce",
+   "set": "heldout"
+  },
+  {
+   "file": "25-claimed-csrf.md",
+   "style": "browser-only class (CSRF), HTML form",
+   "expected": "not_auto_reproducible",
+   "set": "heldout"
+  },
+  {
+   "file": "26-fake-query-idor.md",
+   "style": "claim the code does not support (query parameter ignored)",
+   "expected": "did_not_reproduce",
+   "set": "heldout"
+  },
+  {
+   "file": "27-claimed-clickjacking.md",
+   "style": "browser-only class (clickjacking), no request",
+   "expected": "not_auto_reproducible",
+   "set": "heldout"
+  },
+  {
+   "file": "28-idor-table.md",
+   "style": "request described in a markdown table",
+   "expected": "reproduced",
+   "set": "heldout",
+   "expectedWhenFixed": "did_not_reproduce",
+   "duplicateGroup": "invoice-read"
+  },
+  {
+   "file": "29-xss-url-in-prose.md",
+   "style": "URL in a sentence, svg payload",
+   "expected": "reproduced",
+   "set": "heldout",
+   "duplicateGroup": "search-xss"
+  },
+  {
+   "file": "30-void-dup-terse.md",
+   "style": "terse one-liner, state-changing",
+   "expected": "awaiting_approval",
+   "set": "heldout",
+   "expectedWhenApproved": "reproduced",
+   "duplicateGroup": "invoice-void"
+  }
+ ]
 }

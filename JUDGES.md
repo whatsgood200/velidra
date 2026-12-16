@@ -7,7 +7,7 @@ Velidra is a Jira agent that replays a vulnerability report against a staging ap
 ## 1. Set up (2 minutes, once per site)
 
 1. Open the install link and install Velidra on your Jira site.
-2. **Enable the agent.** Jira requires a site admin to switch on a newly installed agent before it appears on work items: go to **Rovo Studio > Agents > All agents**, find **Velidra** (marked "Ready to enable") and enable it.
+2. **Enable the agent.** Jira requires a site admin to switch on a newly installed agent before it appears on work items: open the app switcher (top left) > **Rovo Home** > **Agents**, find **Velidra**, and enable it if it is marked "Ready to enable". To check, open any work item and click **Agents**: Velidra should be listed.
 3. Create a space, for example **Velidra Demo** with key **VD** (team-managed, any template).
 4. In that space go to **Space settings > Apps > Velidra**:
    - Click **Use the Ledgerly demo app**. Your site gets its own copy of the demo app, with the bug present.

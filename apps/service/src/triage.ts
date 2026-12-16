@@ -45,6 +45,11 @@ export const MAX_REPORT_CHARS = 100_000;
 export async function triage(deps: TriageDeps, input: TriageInput): Promise<TriageResult> {
   if (!ISSUE_KEY.test(input.issueKey) || !input.issueKey.startsWith(`${input.projectKey}-`)) throw new Error("Unexpected work item key.");
   const now = (deps.now ?? (() => new Date()))();
+  // Every check counts, replay or not: it bounds requests to targets and writes to storage.
+  if (!(await deps.db.takeRun(input.cloudId, now.toISOString().slice(0, 10)))) {
+    const run: StoredRun = { status: "done", verdict: "inconclusive_environment", summary: "Velidra reached today's check limit. Nothing was sent or stored. Try again tomorrow.", vulnClass: null, planOrigin: null, fingerprint: null, exchanges: [], ranAt: now.toISOString(), fixDeployed: null };
+    return { run, sameFingerprint: [] };
+  }
   const target = await deps.db.getTarget(input.cloudId, input.projectKey);
   const base = { status: "done" as const, vulnClass: null, planOrigin: null, fingerprint: null, exchanges: [], ranAt: now.toISOString(), fixDeployed: target?.is_demo ? target.fix_deployed === 1 : null };
   let run: StoredRun;
@@ -77,9 +82,6 @@ async function replay(deps: TriageDeps, input: TriageInput, row: TargetRow, base
   }
   if (outcome.kind === "needs_input") return { ...base, verdict: "needs_input", summary: outcome.question, fingerprint: outcome.fingerprint };
 
-  if (!(await deps.db.takeRun(input.cloudId, now.toISOString().slice(0, 10)))) {
-    return { ...base, verdict: "inconclusive_environment", summary: "This site reached today's replay limit. Try again tomorrow.", fingerprint: outcome.fingerprint, vulnClass: outcome.plan.vulnClass, planOrigin: outcome.plan.origin };
-  }
   const v = await reproduce(outcome.plan, target, { fetch: deps.fetch, approved: input.approved });
   return { ...base, verdict: v.kind, summary: v.summary, exchanges: v.exchanges, vulnClass: outcome.plan.vulnClass, planOrigin: outcome.plan.origin, fingerprint: outcome.fingerprint };
 }

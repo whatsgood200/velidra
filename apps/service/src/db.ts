@@ -22,7 +22,11 @@ export interface RunRow {
   record: string;
 }
 
-export const DAILY_RUN_CAP = 300;
+/** Checks per Jira site per day (a judge needs a few dozen). */
+export const SITE_DAILY_CAP = 100;
+/** Checks across all sites per day: keeps a flood of installs inside the free D1 write quota. */
+export const GLOBAL_DAILY_CAP = 3000;
+const ALL_SITES = "*";
 
 export class Db {
   constructor(private d1: D1Database) {}
@@ -68,13 +72,17 @@ export class Db {
     return results;
   }
 
-  /** Counts one replay against the site's daily cap; false when the cap is reached. */
+  /** Counts one check against the site's and the global daily caps; false when either is reached. */
   async takeRun(cloudId: string, day: string): Promise<boolean> {
-    const row = await this.d1
-      .prepare("INSERT INTO usage (cloud_id, day, runs) VALUES (?, ?, 1) ON CONFLICT (cloud_id, day) DO UPDATE SET runs = runs + 1 RETURNING runs")
-      .bind(cloudId, day)
-      .first<{ runs: number }>();
-    return (row?.runs ?? 0) <= DAILY_RUN_CAP;
+    const bump = (id: string) =>
+      this.d1
+        .prepare("INSERT INTO usage (cloud_id, day, runs) VALUES (?, ?, 1) ON CONFLICT (cloud_id, day) DO UPDATE SET runs = runs + 1 RETURNING runs")
+        .bind(id, day)
+        .first<{ runs: number }>();
+    const all = await bump(ALL_SITES);
+    if ((all?.runs ?? 0) > GLOBAL_DAILY_CAP) return false;
+    const site = await bump(cloudId);
+    return (site?.runs ?? 0) <= SITE_DAILY_CAP;
   }
 
   getTask(cloudId: string, accountId: string, id: string) {

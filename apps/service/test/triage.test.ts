@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { GLOBAL_DAILY_CAP, SITE_DAILY_CAP } from "../src/db";
 import { tenantFor } from "../src/demo";
 import { CLOUD, OTHER_CLOUD, fixture, sampleAdf, send } from "./helpers";
 
@@ -135,7 +136,7 @@ describe("attacks on triage", () => {
   it("the daily cap stops replays for that site only", async () => {
     const f = await ready();
     const day = new Date().toISOString().slice(0, 10);
-    for (let i = 0; i < 300; i++) await f.db.takeRun(CLOUD, day);
+    for (let i = 0; i < SITE_DAILY_CAP; i++) await f.db.takeRun(CLOUD, day);
     const r = await f.run("SEC-1", "01-real-idor");
     expect(r.data?.run.verdict).toBe("inconclusive_environment");
     expect(r.data?.run.summary).toContain("limit");
@@ -149,5 +150,24 @@ describe("attacks on triage", () => {
     const v = await f.forge("/target/verify", { projectKey: "SEC" });
     expect(v.status).toBe(400);
     expect(v.error).toContain("did not return the verification token");
+  });
+
+  it("attack: many sites together cannot exceed the global daily cap, and nothing is stored past it", async () => {
+    const f = await ready();
+    const day = new Date().toISOString().slice(0, 10);
+    for (let i = 0; i < GLOBAL_DAILY_CAP; i++) await f.db.takeRun(`site-${i % 97}`, day);
+    const r = await f.run("SEC-1", "01-real-idor");
+    expect(r.data?.run.verdict).toBe("inconclusive_environment");
+    expect(r.data?.run.summary).toContain("limit");
+    expect(f.calls.filter((c) => c.includes("/api/invoices"))).toEqual([]);
+  });
+
+  it("a check that sends no request still counts, so storage writes are capped too", async () => {
+    const f = await ready();
+    const day = new Date().toISOString().slice(0, 10);
+    for (let i = 0; i < SITE_DAILY_CAP; i++) await f.db.takeRun(CLOUD, day);
+    const prose = await f.run("SEC-8", "08-prose-only");
+    expect(prose.data?.run.summary).toContain("limit");
+    expect((await f.forge<{ run: unknown }>("/run/get", { issueKey: "SEC-8" })).data?.run).toBeNull();
   });
 });

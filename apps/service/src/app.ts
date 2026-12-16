@@ -1,6 +1,7 @@
 // HTTP surface of the Velidra agent service. Only Forge (with a valid FIT) can
 // reach the A2A endpoint; /healthz is the one open route.
 
+import { PRIVACY, TERMS } from "./legal";
 import { Hono, type MiddlewareHandler } from "hono";
 import { forgeApi, type ForgeApiDeps } from "./forge-api";
 import type { AgentCard } from "@a2a-js/sdk";
@@ -82,6 +83,8 @@ export function createApp(deps: { appId: string; store: TaskStore; executor: Age
   };
 
   app.get("/healthz", (c) => c.body(null, 204));
+  app.get("/privacy", (c) => c.html(PRIVACY));
+  app.get("/terms", (c) => c.html(TERMS));
 
   if (deps.forge) {
     app.use("/forge/*", forgeOnly);

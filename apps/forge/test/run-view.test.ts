@@ -27,4 +27,9 @@ describe("toRunView", () => {
     const old = { ...run, exchanges: [{ ...run.exchanges[0]!, role: undefined as unknown as "A" }] };
     expect(toRunView("SEC-1", old, [], null).status).toBe("not_run");
   });
+  it("states the demo fix only when requests were sent (approval pending or unsupported class sends nothing)", () => {
+    expect(toRunView("SEC-1", run, [], null).fixDeployed).toBe(false);
+    const nothingSent = { ...run, verdict: "awaiting_approval" as ServiceRun["verdict"], exchanges: [] };
+    expect(toRunView("SEC-7", nothingSent, [], null).fixDeployed).toBeNull();
+  });
 });

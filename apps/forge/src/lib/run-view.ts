@@ -36,7 +36,8 @@ export function toRunView(issueKey: string, run: ServiceRun | null, sameFingerpr
     exchanges: run.exchanges,
     duplicates,
     proof: proofLine(run.exchanges, target),
-    fixDeployed: run.fixDeployed,
+    // "Ran with the fix ..." is only true when a request went out.
+    fixDeployed: run.exchanges.length > 0 ? run.fixDeployed : null,
     draftReply: draftReply(run.verdict, { vulnClass: run.vulnClass, summary: run.summary, duplicateOf }) || null,
     ranAt: run.ranAt,
     mock: false,

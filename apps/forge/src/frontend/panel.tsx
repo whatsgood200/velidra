@@ -24,6 +24,7 @@ import ForgeReconciler, {
   TextArea,
   xcss,
 } from "@forge/react";
+import { breakable } from "../lib/wrap";
 import { call } from "./call";
 import type { Exchange, RunView, TargetView } from "../lib/types";
 import { CLASS_LABEL, VERDICT, statusAppearance } from "./verdict";
@@ -90,19 +91,17 @@ function App() {
       {run && run.status === "done" && run.verdict && (
         <Stack space="space.200">
           <Stack space="space.075">
-            <Inline space="space.100" alignBlock="center" spread="space-between">
-              <Inline space="space.100" alignBlock="center">
-                <Lozenge appearance={VERDICT[run.verdict].appearance} isBold>
-                  {VERDICT[run.verdict].label}
-                </Lozenge>
-                {run.vulnClass && <Text>{CLASS_LABEL[run.vulnClass] ?? run.vulnClass}</Text>}
-              </Inline>
+            <Inline space="space.100" alignBlock="center" spread="space-between" shouldWrap>
+              <Lozenge appearance={VERDICT[run.verdict].appearance} isBold>
+                {VERDICT[run.verdict].label}
+              </Lozenge>
               <Button isDisabled={busy !== null} onClick={() => reproduce(false)}>
                 {busy === "run" ? "Reproducing..." : "Run again"}
               </Button>
             </Inline>
-            <Text>{run.summary}</Text>
-            {run.proof && <Text weight="medium">{run.proof}</Text>}
+            {run.vulnClass && <Text weight="medium">{CLASS_LABEL[run.vulnClass] ?? run.vulnClass}</Text>}
+            <Text>{breakable(run.summary)}</Text>
+            {run.proof && <Text weight="medium">{breakable(run.proof)}</Text>}
             {typeof run.fixDeployed === "boolean" && (
               <Text size="small" color="color.text.subtlest">
                 {run.fixDeployed ? "Ran with Ledgerly's fix deployed." : "Ran with Ledgerly's bug present (fix not deployed)."}
@@ -189,7 +188,7 @@ function Decision({ run }: { run: RunView }) {
             color={step.ok === true ? "color.icon.success" : step.ok === false ? "color.icon.danger" : "color.icon.subtle"}
             size="small"
           />
-          <Text>{step.text}</Text>
+          <Text>{breakable(step.text)}</Text>
         </Inline>
       ))}
       <Text size="small" color="color.text.subtlest">

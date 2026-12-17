@@ -7,7 +7,7 @@ Velidra is a Jira agent that replays a vulnerability report against a staging ap
 ## 1. Set up (2 minutes, once per site)
 
 1. Open the install link and install Velidra on your Jira site.
-2. **Enable the agent.** Jira requires a site admin to switch on a newly installed agent before it appears on work items: open the app switcher (top left) > **Rovo Home** > **Agents**, find **Velidra**, and enable it if it is marked "Ready to enable". To check, open any work item and click **Agents**: Velidra should be listed.
+2. **Enable the agent.** Jira requires a site admin to switch on a newly installed agent before it appears on work items: open the app switcher (top left) > **Rovo Home** > **Agents**, find **Velidra**, and enable it if it is marked "Ready to enable". To check, open any work item and click the **Agents** button (a robot icon under the title, or labelled **Agents** at the top right, depending on your Jira layout): Velidra should be listed.
 3. Create a space, for example **Velidra Demo** with key **VD** (team-managed, any template).
 4. In that space go to **Space settings > Apps > Velidra**:
    - Click **Use the Ledgerly demo app**. Your site gets its own copy of the demo app, with the bug present.
@@ -16,7 +16,7 @@ Velidra is a Jira agent that replays a vulnerability report against a staging ap
 
 ## 2. The main thing (2 minutes)
 
-1. Open **VD-1** ("Any user can read any invoice by changing the ID"). In the right-hand column, under the work item's details, expand **Velidra** and click **Reproduce now**. (For a wider view, click the apps button under the title and choose **Velidra** to add the same panel to the main column.)
+1. Open **VD-1** ("Any user can read any invoice by changing the ID"). Find **Velidra** in the work item's details (under **Apps > Velidra**, or in the right-hand column on wider layouts), expand it, and click **Reproduce now**.
    You see **Reproduced**: account A (Adaeze) received account B's (Tomas's) invoice, and the control request returned only Adaeze's own data, so the check is specific. Open the **Exploit**, **Control** and **Smoke test** tabs to see each request and response. Credentials show as `[redacted]`.
 2. Open **VD-2** (the "CRITICAL ... Full Account Takeover" report). Click **Reproduce now**.
    You see **Did not reproduce**: the endpoint refused account A, so the AI-written claim is false.
@@ -25,8 +25,8 @@ Velidra is a Jira agent that replays a vulnerability report against a staging ap
 
 ## 3. Assign it to the agent (1 minute)
 
-1. Open **VD-4** (reflected XSS). Click **Agents** (top right of the work item) and choose **Velidra**.
-2. The answer appears under **Agent sessions** with the verdict, and the same run appears in the Velidra panel for everyone who opens the work item.
+1. Open **VD-4** (reflected XSS). Click the **Agents** button and choose **Velidra**.
+2. The answer appears under **Agent sessions** with the verdict, and the same run appears in the Velidra section for everyone who opens the work item.
 3. Open **VD-7** (voiding another company's invoice) and assign it to Velidra the same way. It answers **Needs approval** and sends nothing, because the request changes data. In the panel, someone who can edit the work item clicks **Approve and replay**.
 
 The **Velidra triage** page in the space sidebar lists every checked report, its verdict and which earlier report it duplicates.

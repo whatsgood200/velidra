@@ -28,6 +28,16 @@ modules:
       render: native
       title: Velidra
       icon: resource:icons;velidra.svg
+  # Same panel in the right-hand column of every work item, so nobody has to
+  # add it first (an issue panel only shows after a user adds it per item).
+  jira:issueContext:
+    - key: velidra-evidence-context
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Velidra
+      label: Velidra
   jira:projectPage:
     - key: velidra-triage-queue
       resource: queue

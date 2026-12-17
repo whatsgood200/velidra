@@ -2,7 +2,7 @@
 
 Velidra is a Jira agent that replays a vulnerability report against a staging app with two test accounts and a control, then shows whether the bug is real. Every replay in this tour is a real HTTPS request to Ledgerly, a small invoicing app we host with planted bugs. Your Jira site gets its own copy of it.
 
-**Install:** <install link, added at production deploy>
+**Install:** https://developer.atlassian.com/console/install/3f5aa591-c131-446e-a376-0c5fdc068fa5?signature=AYABeJNmjKKye7V6L%2F%2FZslYu2vIAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB4YScHWunevFvjD4SqKlfwQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDBtV9472RSuYuXFg6gIBEIA7XcPQruhFl7%2BRCGzCYKsqBRxrjxghQM8EROaLpNinyqY8rgNICKvqhycgrUO2CYGOQoSlnV5xuUaczzwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFBQUej7v3bAgpWhqpVzM53AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMnDSP6G6gwB8oYiFNAgEQgDvybb2cLOvvzYa3o0LHrpFf%2FXclkeKjemEkXGKFnJa5KKr7jVyShbOnbGaniF58%2BX%2BlpUHi2%2B2pvIy47QAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAV1j8%2BwKQ6BWy4lSy5rUDcwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzjSKP%2BgwiyL7xYCkgCARCAO7e2kGecYBTi1V%2FgCxf0I%2B%2Br5X%2BWnYscovUWIJjjr%2FU5NgDlieKNWmcmstq4nJXp0psYBZf8vadaBH0wAgAAAAAMAAAQAAAAAAAAAAAAAAAAANDBUr7s7xbxv4cB%2FQDGgY%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKttyAPzva4eFtqLpdW2skpudh735hmC3j6ekGxgySKWAJHfno6FGWsn3%2ByEBtmqQAtE5yL%2F1xZpU2pBiacUbAW6mI%3D&product=jira
 
 ## 1. Set up (2 minutes, once per site)
 
@@ -16,7 +16,7 @@ Velidra is a Jira agent that replays a vulnerability report against a staging ap
 
 ## 2. The main thing (2 minutes)
 
-1. Open **VD-1** ("Any user can read any invoice by changing the ID"). In the **Velidra** panel click **Reproduce now**.
+1. Open **VD-1** ("Any user can read any invoice by changing the ID"). In the right-hand column, under the work item's details, expand **Velidra** and click **Reproduce now**. (For a wider view, click the apps button under the title and choose **Velidra** to add the same panel to the main column.)
    You see **Reproduced**: account A (Adaeze) received account B's (Tomas's) invoice, and the control request returned only Adaeze's own data, so the check is specific. Open the **Exploit**, **Control** and **Smoke test** tabs to see each request and response. Credentials show as `[redacted]`.
 2. Open **VD-2** (the "CRITICAL ... Full Account Takeover" report). Click **Reproduce now**.
    You see **Did not reproduce**: the endpoint refused account A, so the AI-written claim is false.

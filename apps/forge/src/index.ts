@@ -4,7 +4,7 @@
 import Resolver from "@forge/resolver";
 import api, { route } from "@forge/api";
 import { textToAdf, toAdf } from "./lib/adf";
-import { PANEL, QUEUE, SETTINGS, assertModule } from "./lib/guard";
+import { PANEL_MODULES, QUEUE, SETTINGS, assertModule } from "./lib/guard";
 import { kvs } from "@forge/kvs";
 import { SAMPLES, forTenant, tenantOf } from "./lib/samples";
 import { RemoteService } from "./services/remote";
@@ -56,7 +56,7 @@ async function jira(path: ReturnType<typeof route>, init?: { method?: string; bo
 
 resolver.define("getRun", ({ context }) =>
   wrap("getRun", async () => {
-    assertModule(context, [PANEL]);
+    assertModule(context, PANEL_MODULES);
     const key = issueKey(context as Ctx);
     const pk = (context as Ctx).extension.project?.key ?? key.split("-")[0]!;
     const [run, target] = await Promise.all([service.getRun(key, pk), service.getTarget(pk)]);
@@ -66,7 +66,7 @@ resolver.define("getRun", ({ context }) =>
 
 resolver.define("reproduce", ({ payload, context }) =>
   wrap("reproduce", async () => {
-    assertModule(context, [PANEL]);
+    assertModule(context, PANEL_MODULES);
     const key = issueKey(context as Ctx);
     const approved = (payload as { approved?: unknown })?.approved === true;
     // Approving a state-changing replay needs edit rights on the work item, not just view.
@@ -79,7 +79,7 @@ resolver.define("reproduce", ({ payload, context }) =>
 
 resolver.define("postReply", ({ payload, context }) =>
   wrap("postReply", async () => {
-    assertModule(context, [PANEL]);
+    assertModule(context, PANEL_MODULES);
     const key = issueKey(context as Ctx);
     const text = String((payload as { text?: unknown })?.text ?? "").trim();
     if (text.length === 0) throw new Error("The reply is empty.");

@@ -4,6 +4,10 @@
 // samples, change the target) from the panel's frontend.
 
 export const PANEL = "velidra-evidence-panel";
+/** The same panel UI in the right column of every work item (no adding step). */
+export const PANEL_CONTEXT = "velidra-evidence-context";
+/** Both work item modules show the panel and may call its actions. */
+export const PANEL_MODULES: readonly string[] = [PANEL, PANEL_CONTEXT];
 export const SETTINGS = "velidra-project-settings";
 export const QUEUE = "velidra-triage-queue";
 

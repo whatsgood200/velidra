@@ -21,6 +21,7 @@ import ForgeReconciler, {
   xcss,
 } from "@forge/react";
 import { call } from "./call";
+import { breakable } from "../lib/wrap";
 import type { TargetView } from "../lib/types";
 
 const section = xcss({ borderColor: "color.border", borderStyle: "solid", borderWidth: "border.width", borderRadius: "border.radius", padding: "space.200" });
@@ -59,7 +60,6 @@ function App() {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Heading size="medium">Velidra</Heading>
         <Text>Velidra replays incoming vulnerability reports against a staging target you own, with two test accounts, and writes the verdict and evidence to each work item. It only sends requests to a host you have verified.</Text>
       </Stack>
 
@@ -122,9 +122,9 @@ function App() {
                 cells: [
                   { key: "role", content: a.role },
                   { key: "account", content: a.label },
-                  { key: "auth", content: a.authHeader },
+                  { key: "auth", content: breakable(a.authHeader) },
                   { key: "markers", content: a.markers.join(", ") },
-                  { key: "values", content: Object.entries(a.values).map(([k, v]) => `${k}=${v}`).join(", ") },
+                  { key: "values", content: <Stack space="space.0">{Object.entries(a.values).map(([k, v]) => <Text key={k}>{`${k}=${v}`}</Text>)}</Stack> },
                 ],
               }))}
             />

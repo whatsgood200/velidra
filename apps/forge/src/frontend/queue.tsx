@@ -2,7 +2,7 @@
 // got, so a security engineer starts the day from what is real.
 
 import React, { useEffect, useState } from "react";
-import ForgeReconciler, { DynamicTable, EmptyState, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text } from "@forge/react";
+import ForgeReconciler, { DynamicTable, EmptyState, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text } from "@forge/react";
 import { call } from "./call";
 import type { QueueRow, VerdictKind } from "../lib/types";
 import { CLASS_LABEL, VERDICT } from "./verdict";
@@ -48,7 +48,6 @@ function App() {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Heading size="medium">Velidra triage</Heading>
         <Text>{`${rows.length} reports, ${checked.length} checked by replay. Reproduced reports come first; reports that did not reproduce come last, with the evidence on each work item.`}</Text>
         <Inline space="space.100" shouldWrap>
           {ORDER.filter((v) => count(v) > 0).map((v) => (

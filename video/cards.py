@@ -22,27 +22,27 @@ def how(out):
             ("jira:projectPage", "triage queue for the space"),
             ("jira:projectSettingsPage", "verified target, test accounts"),
             ("Cloudflare Worker + D1", "replays, Forge token checked on every call")]
-    y = 330
+    y = 320
     for a, b in rows:
-        d.text((140, y), a, font=mono(34), fill=ACCENT); d.text((140, y + 46), b, font=body(32), fill=INK2); y += 118
-    d.line((1060, 330, 1060, 900), fill=LINE, width=2)
+        d.text((140, y), a, font=mono(34), fill=ACCENT); d.text((140, y + 46), b, font=body(32), fill=INK2); y += 106
+    d.line((1060, 320, 1060, 840), fill=LINE, width=2)
     stats = [("0", "false \u201cReproduced\u201d on 21 reports it had never seen"),
              ("0 of 49", "curl\u2019s published AI slop reports marked Reproduced"),
              ("133", "automated tests, an attack test per threat")]
-    y = 330
+    y = 320
     for n, t in stats:
-        d.text((1130, y - 10), n, font=bodyb(100), fill=INK); d.text((1130, y + 112), t, font=body(30), fill=INK2); y += 200
+        d.text((1130, y - 10), n, font=bodyb(100), fill=INK); d.text((1130, y + 112), t, font=body(30), fill=INK2); y += 175
     im.save(out)
 
 def nxt(out):
     im, d = base("WHAT IS NEXT")
-    y = 230
+    y = 190
     for t in ["Connect your own staging target", "Open redirect and time-based SQL injection replays", "Reports from Jira Service Management portals"]:
-        d.text((140, y), t, font=disp(60), fill=INK); y += 120
-    d.line((140, 680, 1780, 680), fill=LINE, width=2)
-    d.text((140, 730), "Velidra", font=disp(110), fill=INK)
-    d.text((140, 870), "Assign a vulnerability report in Jira. Velidra replays it and shows the proof.", font=body(38), fill=INK2)
-    d.text((140, 940), "Codegeist 2026  \u00b7  Apps for Software Teams  \u00b7  Built on Forge and Rovo", font=mono(28), fill=INK3)
+        d.text((140, y), t, font=disp(60), fill=INK); y += 105
+    d.line((140, 540, 1780, 540), fill=LINE, width=2)
+    d.text((140, 580), "Velidra", font=disp(110), fill=INK)
+    d.text((140, 720), "Assign a vulnerability report in Jira. Velidra replays it and shows the proof.", font=body(38), fill=INK2)
+    d.text((140, 790), "Codegeist 2026  \u00b7  Apps for Software Teams  \u00b7  Built on Forge and Rovo", font=mono(28), fill=INK3)
     im.save(out)
 
 how("video/out/frames/card-how.png"); nxt("video/out/frames/card-next.png")

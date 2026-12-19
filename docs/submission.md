@@ -83,7 +83,7 @@ Velidra is a Forge app (manifest in `apps/forge/manifest.yml`) built during the 
 
 | Requirement | What we built | Proof |
 |---|---|---|
-| A Forge app with `rovo:agent`, `rovo:agentConnector`, or reusable `rovo:skill` / `rovo:action` modules | `rovo:agentConnector` remote agent speaking A2A 1.0 with streaming status updates | `apps/forge/manifest.yml`; `apps/service/src/executor.ts`; video 1:45 |
+| A Forge app with `rovo:agent`, `rovo:agentConnector`, or reusable `rovo:skill` / `rovo:action` modules | `rovo:agentConnector` remote agent speaking A2A 1.0 with streaming status updates | `apps/forge/manifest.yml`; `apps/service/src/executor.ts`; video 1:49 to 2:07 |
 | The agent does real work when assigned | Assigning a report runs the same replay as the panel and answers in Agent sessions with the verdict and evidence | JUDGES.md section 3, VD-4 |
 | Safe agent behaviour | It never runs a data-changing request on its own: it answers **Needs approval** and hands off to a person with edit rights | VD-7; `apps/service/test/` "attacks on triage" |
 

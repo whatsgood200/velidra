@@ -21,7 +21,7 @@ Assign a vulnerability report in Jira. Velidra replays it against your staging a
 
 **Try it out links:**
 - Install link: see the end of this file
-- Code: <GitHub URL once Right approves making the repo public>
+- Code: https://github.com/whatsgood200/velidra
 - Ledgerly, the demo target: https://ledgerly-demo.velidra.workers.dev
 - Privacy: https://velidra-service.velidra.workers.dev/privacy
 - Terms: https://velidra-service.velidra.workers.dev/terms

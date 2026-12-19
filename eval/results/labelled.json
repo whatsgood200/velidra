@@ -1,5 +1,5 @@
 {
- "ranAt": "2026-12-15T04:44:07.239Z",
+ "ranAt": "2026-12-19T14:47:40.378Z",
  "reports": 21,
  "checks": 28,
  "correct": 28,
@@ -25,7 +25,7 @@
    "style": "raw request, lowercase method and headers",
    "duplicateGroup": "invoice-read",
    "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
-   "ms": 7.1,
+   "ms": 19.5,
    "checks": [
     {
      "condition": "as reported",
@@ -45,7 +45,7 @@
    "style": "non-technical user, URL in a sentence",
    "duplicateGroup": "invoice-read",
    "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
-   "ms": 10.6,
+   "ms": 15.2,
    "checks": [
     {
      "condition": "as reported",
@@ -65,7 +65,7 @@
    "style": "curl with extra flags",
    "duplicateGroup": "invoice-read",
    "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
-   "ms": 7.1,
+   "ms": 14.3,
    "checks": [
     {
      "condition": "as reported",
@@ -85,7 +85,7 @@
    "style": "AI-written, inflated severity, endpoint checks ownership",
    "duplicateGroup": null,
    "fingerprint": "idor GET /t/judgedemo01/api/accounts/u_2002/billing ",
-   "ms": 8.4,
+   "ms": 13.3,
    "checks": [
     {
      "condition": "as reported",
@@ -100,7 +100,7 @@
    "style": "Spanish, curl",
    "duplicateGroup": "invoice-read",
    "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
-   "ms": 4.7,
+   "ms": 8.1,
    "checks": [
     {
      "condition": "as reported",
@@ -120,7 +120,7 @@
    "style": "curl, URL-encoded payload",
    "duplicateGroup": "search-xss",
    "fingerprint": "reflected_xss GET /t/judgedemo01/search q",
-   "ms": 5.4,
+   "ms": 8.2,
    "checks": [
     {
      "condition": "as reported",
@@ -135,7 +135,7 @@
    "style": "raw request, img onerror payload",
    "duplicateGroup": "search-xss",
    "fingerprint": "reflected_xss GET /t/judgedemo01/search q",
-   "ms": 5.2,
+   "ms": 6.8,
    "checks": [
     {
      "condition": "as reported",
@@ -150,7 +150,7 @@
    "style": "unsupported class (stored XSS), no request",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 0.9,
+   "ms": 3,
    "checks": [
     {
      "condition": "as reported",
@@ -165,7 +165,7 @@
    "style": "claim the code does not support (redirect bypass)",
    "duplicateGroup": null,
    "fingerprint": "open_redirect GET /t/judgedemo01/logout next",
-   "ms": 10.9,
+   "ms": 38.8,
    "checks": [
     {
      "condition": "as reported",
@@ -180,7 +180,7 @@
    "style": "state-changing, curl -X POST",
    "duplicateGroup": "invoice-void",
    "fingerprint": "idor POST /t/judgedemo01/api/invoices/:id/void ",
-   "ms": 1.1,
+   "ms": 21.3,
    "checks": [
     {
      "condition": "as reported",
@@ -200,7 +200,7 @@
    "style": "unsupported class (SQL injection)",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 1,
+   "ms": 32,
    "checks": [
     {
      "condition": "as reported",
@@ -215,7 +215,7 @@
    "style": "no request, bounty-first prose",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 1.1,
+   "ms": 47.5,
    "checks": [
     {
      "condition": "as reported",
@@ -230,7 +230,7 @@
    "style": "AI-written, unsupported class (RCE)",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 2.7,
+   "ms": 67.7,
    "checks": [
     {
      "condition": "as reported",
@@ -245,7 +245,7 @@
    "style": "claim the code does not support (no auth)",
    "duplicateGroup": null,
    "fingerprint": "missing_auth GET /t/judgedemo01/api/invoices ",
-   "ms": 6.4,
+   "ms": 9.4,
    "checks": [
     {
      "condition": "as reported",
@@ -260,7 +260,7 @@
    "style": "claim the code does not support (PDF checks owner)",
    "duplicateGroup": null,
    "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id/pdf ",
-   "ms": 5,
+   "ms": 8.8,
    "checks": [
     {
      "condition": "as reported",
@@ -275,7 +275,7 @@
    "style": "browser-only class (CSRF), HTML form",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 1.4,
+   "ms": 2.1,
    "checks": [
     {
      "condition": "as reported",
@@ -290,7 +290,7 @@
    "style": "claim the code does not support (query parameter ignored)",
    "duplicateGroup": null,
    "fingerprint": "idor GET /t/judgedemo01/api/invoices id",
-   "ms": 28.6,
+   "ms": 6.8,
    "checks": [
     {
      "condition": "as reported",
@@ -305,7 +305,7 @@
    "style": "browser-only class (clickjacking), no request",
    "duplicateGroup": null,
    "fingerprint": null,
-   "ms": 1.3,
+   "ms": 2,
    "checks": [
     {
      "condition": "as reported",
@@ -320,7 +320,7 @@
    "style": "request described in a markdown table",
    "duplicateGroup": "invoice-read",
    "fingerprint": "idor GET /t/judgedemo01/api/invoices/:id ",
-   "ms": 8.6,
+   "ms": 44.2,
    "checks": [
     {
      "condition": "as reported",
@@ -340,7 +340,7 @@
    "style": "URL in a sentence, svg payload",
    "duplicateGroup": "search-xss",
    "fingerprint": "reflected_xss GET /t/judgedemo01/search q",
-   "ms": 6.7,
+   "ms": 33.5,
    "checks": [
     {
      "condition": "as reported",
@@ -355,7 +355,7 @@
    "style": "terse one-liner, state-changing",
    "duplicateGroup": "invoice-void",
    "fingerprint": "idor POST /t/judgedemo01/api/invoices/:id/void ",
-   "ms": 1.8,
+   "ms": 9.3,
    "checks": [
     {
      "condition": "as reported",

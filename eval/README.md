@@ -43,13 +43,13 @@ Reproduce: fetch the reports (see `apps/demo-invoices/test/external-eval.test.ts
 |---|---|
 | Marked "Reproduced" | **0 of 49** |
 | Sent straight to a person, with the class named (memory safety, SSRF, path traversal, weak crypto and others) | 44 |
-| Sent to the model to ask for a concrete request (vague claims with no request) | 5 |
-| Slowest decision | about 5 ms, no model call |
+| Needs input: asked the reporter for a concrete request (vague claims with no request) | 5 |
+| Slowest decision | about 5 ms (no model anywhere in Velidra) |
 
 What this shows and what it does not:
 - It is a **safety** check: on known slop, Velidra never claims a reproduction and always says why it stopped.
 - It is **not** an accuracy figure. These reports target a C library, not a web app, so Velidra could not have
   replayed them in any case. Accuracy is measured on the labelled web-app set against Ledgerly.
-- It found a real gap. The first run sent 27 of 49 to the model, because memory-safety claims were not
+- It found a real gap. The first run asked for a request on 27 of 49, because memory-safety claims were not
   recognised as out of scope. The classifier now names them (regression test in `packages/core/test/plan.test.ts`),
-  which saves a model call per report and gives the triager the reason.
+  so the triager gets the reason instead of a question.

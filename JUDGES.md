@@ -29,7 +29,7 @@ Velidra is a Jira agent that replays a vulnerability report against a staging ap
 2. The answer appears under **Agent sessions** with the verdict, and the same run appears in the Velidra section for everyone who opens the work item.
 3. Open **VD-7** (voiding another company's invoice) and assign it to Velidra the same way. It answers **Needs approval** and sends nothing, because the request changes data. In the Velidra section, someone who can edit the work item clicks **Approve and replay**.
 
-The **Velidra triage** page in the space sidebar lists every checked report, its verdict and which earlier report it duplicates.
+The **Velidra triage** page lists every checked report in the space, its verdict and which earlier report it duplicates. Open it from the space sidebar or tab bar; in Jira's newer space layout, click **+** at the end of the space's tabs, scroll to **Apps**, pick **Velidra triage** and click **Add to navigation** once.
 
 ## 4. Try to break it (optional)
 

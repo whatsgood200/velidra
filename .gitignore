@@ -24,3 +24,7 @@ EVENT.md
 
 # Third-party report text (copyright of its authors): kept local, never published.
 eval/external/
+
+# Video work files (renders, audio, raw footage)
+video/out/
+video/raw/

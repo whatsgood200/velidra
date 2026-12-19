@@ -62,7 +62,7 @@ Jira does not forward the user's identity to an agent endpoint, so a person cann
 ### Accomplishments that we're proud of
 
 - **0 false "Reproduced"** on every run we measured. On 21 reports written in styles the parser had never seen, with labels committed before the first run: 11 correct, and every miss asked for a request instead of guessing.
-- **0 of 49** of curl's published AI slop reports marked Reproduced; 44 were sent to a person with the bug class named, each in about 5 ms.
+- **0 of 49** of curl's published AI slop reports marked Reproduced; 44 were sent to a person with the bug class named, each in under 50 ms.
 - 133 automated tests, including an attack test for every finding in the threat model, written before each deploy.
 
 ### What we learned

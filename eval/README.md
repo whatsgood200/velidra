@@ -44,7 +44,7 @@ Reproduce: fetch the reports (see `apps/demo-invoices/test/external-eval.test.ts
 | Marked "Reproduced" | **0 of 49** |
 | Sent straight to a person, with the class named (memory safety, SSRF, path traversal, weak crypto and others) | 44 |
 | Needs input: asked the reporter for a concrete request (vague claims with no request) | 5 |
-| Slowest decision | about 5 ms (no model anywhere in Velidra) |
+| Slowest decision | under 50 ms on a laptop (no model anywhere in Velidra) |
 
 What this shows and what it does not:
 - It is a **safety** check: on known slop, Velidra never claims a reproduction and always says why it stopped.

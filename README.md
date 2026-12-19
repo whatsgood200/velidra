@@ -15,7 +15,7 @@ AI made bug reports free to write, but checking them still takes 30 to 60 senior
 | | |
 |---|---|
 | Install link and judge setup | [JUDGES.md](JUDGES.md) |
-| Video (under 5 minutes) | added before submission |
+| Video (3:30) | https://youtu.be/oadsX3t5dfo |
 | Claims with file and line | [docs/claims.md](docs/claims.md) |
 | Accuracy measurement | [eval/README.md](eval/README.md) |
 | Category and bonus | Apps for Software Teams · Best Agents (`rovo:agentConnector`) |

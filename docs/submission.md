@@ -26,7 +26,7 @@ Assign a vulnerability report in Jira. Velidra replays it against your staging a
 - Privacy: https://velidra-service.velidra.workers.dev/privacy
 - Terms: https://velidra-service.velidra.workers.dev/terms
 
-**Video:** <YouTube URL, public, added after upload>
+**Video:** https://youtu.be/oadsX3t5dfo (public, 3:30)
 
 ## About the project (Devpost story, markdown)
 

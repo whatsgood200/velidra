@@ -2,7 +2,7 @@
 
 **Assign a vulnerability report in Jira. Velidra replays it and shows the proof.**
 
-AI made bug reports free to write, but checking them still takes 30 to 60 senior minutes each. curl ended its bug bounty in January 2026 over AI slop, and Elastic received more reports in the first half of 2026 than in 2024 and 2025 combined. Velidra is a Jira agent that replays the reported request against your staging app with two test accounts and a control request, then works out the verdict from the responses. No model decides it.
+AI made bug reports free to write, but checking them still takes 30 to 60 senior minutes each. curl ended its bug bounty in January 2026 over AI slop, and Elastic received more reports in the first half of 2026 than in 2024 and 2025 combined. Velidra is a Jira agent that replays the reported request against a staging app (in this build, our Ledgerly demo) with two test accounts and a control request, then works out the verdict from the responses. No model decides it.
 
 > **Maturity, stated up front.**
 > - Runs: a Forge app (`rovo:agentConnector` agent, Velidra section on every work item, triage page, space settings page) plus the Velidra service on Cloudflare Workers with D1. Both are live in production; the full judge tour was run on a clean space through the install link on 16 to 19 Dec 2026.

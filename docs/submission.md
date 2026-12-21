@@ -11,7 +11,7 @@ Right confirms each field below, then pastes it into Devpost. The long install l
 **Project name:** Velidra
 
 **Elevator pitch (Devpost limit 200 characters):**
-Assign a vulnerability report in Jira. Velidra replays it against your staging app with two test accounts and a control request, and shows whether the bug is real.
+Assign a vulnerability report in Jira. Velidra replays it against a staging app with two test accounts and a control request, and shows whether the bug is real.
 
 **Category:** Apps for Software Teams
 
@@ -40,12 +40,14 @@ Picture Ama, the only product security engineer at a 120 person SaaS company. Ab
 
 1. A report arrives as a Jira work item. Assign it to Velidra from the **Agents** button, or click **Reproduce now** in the Velidra section on the work item.
 2. Velidra reads the request from the report (raw HTTP, curl, a URL in a sentence or a table) with a deterministic parser. No model reads the report and no model decides the verdict.
-3. It signs in to your verified staging target as test account A (attacker) and account B (victim), sends the reported request as A, then sends a **control** request to check the result is specific to the bug.
+3. It signs in to the verified staging target (in this build, our Ledgerly demo app) as test account A (attacker) and account B (victim), sends the reported request as A, then sends a **control** request to check the result is specific to the bug.
 4. The work item shows the verdict, the exact requests and responses (credentials redacted), earlier reports of the same bug, and a draft reply that is posted only when a person clicks.
 
 Verdicts: **Reproduced**, **Did not reproduce**, **Needs input** (no concrete request, or a host that is not verified), **Needs a person** (a class replay cannot settle, such as SSRF or memory bugs), **Needs approval** (the request changes data) and **Inconclusive** (the target misbehaved).
 
 After a fix ships, run it again: **Did not reproduce** on a report that used to reproduce verifies the fix. The **Velidra triage** page ranks every checked report in the space, real ones first.
+
+**What this build covers:** replays run only against Ledgerly, a small invoicing app we host with three planted bugs. Connecting your own staging app is not available yet; it is the first item under What's next.
 
 ### How we built it
 
